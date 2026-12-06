@@ -1,6 +1,8 @@
 package com.github.aarcangeli.serioussamandroid;
 
 import android.os.Bundle;
+import android.content.Intent;
+import com.github.aarcangeli.serioussamandroid.input.ControllerMonitorActivity;
 import android.preference.CheckBoxPreference;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
@@ -19,6 +21,16 @@ public class SettingsActivity extends PreferenceActivity {
 		public void onCreate(final Bundle savedInstanceState) {
 			super.onCreate(savedInstanceState);
 			addPreferencesFromResource(R.xml.preferences);
+
+			Preference monitor = new Preference(getActivity());
+			monitor.setTitle(R.string.input_monitor_title);
+			monitor.setSummary(R.string.input_monitor_summary);
+			monitor.setOrder(-100);
+			monitor.setOnPreferenceClickListener(preference -> {
+				startActivity(new Intent(getActivity(), ControllerMonitorActivity.class));
+				return true;
+			});
+			getPreferenceScreen().addPreference(monitor);
 
 			final CheckBoxPreference useGyroscope = (CheckBoxPreference) findPreference("use_gyroscope");
 			final Preference gyroSensibility = findPreference("gyro_sensibility");

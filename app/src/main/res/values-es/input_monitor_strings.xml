@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="input_monitor_title">Monitor de mandos</string>
+    <string name="input_monitor_summary">Inspecciona dispositivos, botones y ejes conectados</string>
+    <string name="input_monitor_close">Cerrar</string>
+    <string name="input_monitor_hint">Pulsa botones y mueve sticks o gatillos. Usa Cerrar, Atrás de Android o Escape para salir.</string>
+    <string name="input_monitor_devices">Dispositivos conectados y rangos de ejes</string>
+    <string name="input_monitor_no_devices">No se detectan mandos</string>
+    <string name="input_monitor_keys">Último evento de botón</string>
+    <string name="input_monitor_axes">Últimos valores de ejes</string>
+    <string name="input_monitor_no_events">Sin eventos todavía</string>
+</resources>

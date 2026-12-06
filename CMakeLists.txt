@@ -35,4 +35,9 @@ message("PROJECT_ROOT: ${PROJECT_ROOT}")
 message("SSA_VERSION: ${SSA_VERSION}")
 message("SE_GENERATED_DIR: ${SE_GENERATED_DIR}")
 
+# Windows may shorten clang++.exe to an 8.3 name, losing C++ driver mode.
+if (ANDROID AND CMAKE_HOST_WIN32)
+    add_link_options("$<$<LINK_LANGUAGE:CXX>:--driver-mode=g++>")
+endif ()
+
 add_subdirectory(Serious-Engine)

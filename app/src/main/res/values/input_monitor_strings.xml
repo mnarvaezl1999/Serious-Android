@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="input_monitor_title">Controller monitor</string>
+    <string name="input_monitor_summary">Inspect connected controllers, buttons and axes</string>
+    <string name="input_monitor_close">Close</string>
+    <string name="input_monitor_hint">Press buttons and move sticks or triggers. Use Close, Android Back or Escape to exit.</string>
+    <string name="input_monitor_devices">Connected devices and reported joystick ranges</string>
+    <string name="input_monitor_no_devices">No controller detected</string>
+    <string name="input_monitor_keys">Last button event</string>
+    <string name="input_monitor_axes">Latest joystick values</string>
+    <string name="input_monitor_no_events">No event yet</string>
+</resources>
