@@ -42,7 +42,7 @@
     </string-array>
 
     <string-array name="ShowTouchControllerEntries">
-		<item>Auto (when there is no controller)</item>
+		<item>Auto (hide with a controller)</item>
 		<item>Always</item>
 		<item>Never</item>
     </string-array>

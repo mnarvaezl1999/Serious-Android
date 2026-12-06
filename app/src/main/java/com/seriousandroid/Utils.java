@@ -13,18 +13,19 @@ public class Utils {
 		return px / ((float) context.getResources().getDisplayMetrics().densityDpi / DisplayMetrics.DENSITY_DEFAULT);
 	}
 
+    static boolean isPhysicalController(InputDevice device) {
+        if (device == null || device.isVirtual()) return false;
+        return device.supportsSource(InputDevice.SOURCE_GAMEPAD)
+                || device.supportsSource(InputDevice.SOURCE_JOYSTICK)
+                || (device.supportsSource(InputDevice.SOURCE_DPAD)
+                    && device.getKeyboardType() != InputDevice.KEYBOARD_TYPE_ALPHABETIC);
+    }
+
 	static boolean isThereControllers() {
-		int[] deviceIds = InputDevice.getDeviceIds();
-		for (int deviceId : deviceIds) {
-			InputDevice dev = InputDevice.getDevice(deviceId);
-			if (dev == null) continue;
-            int sources = dev.getSources();
-			if (((sources & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD)
-					|| ((sources & InputDevice.SOURCE_JOYSTICK)
-					== InputDevice.SOURCE_JOYSTICK)) {
-				return true;
-			}
-		}
-		return false;
-	}
+        for (int id : InputDevice.getDeviceIds()) {
+            InputDevice device = InputDevice.getDevice(id);
+            if (isPhysicalController(device)) return true;
+        }
+        return false;
+    }
 }

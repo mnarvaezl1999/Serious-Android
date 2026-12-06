@@ -24,7 +24,7 @@
     <string name="showStatsTitle">Mostrar estadísticas</string>
     <string name="showStatsDescription">Muestra las estadísticas gráficas del motor.</string>
     <string-array name="ResolutionScaleFactorEntries"><item>100% (nativa)</item><item>50%</item><item>25%</item><item>75%</item></string-array>
-    <string-array name="ShowTouchControllerEntries"><item>Automático (sin mando)</item><item>Siempre</item><item>Nunca</item></string-array>
+    <string-array name="ShowTouchControllerEntries"><item>Automático (ocultar con mando)</item><item>Siempre</item><item>Nunca</item></string-array>
     <string-array name="DinamicUIScaleEntries"><item>Activada</item><item>Desactivada</item></string-array>
     <string-array name="DrawBannerScaleEntries"><item>Activado</item><item>Desactivado</item></string-array>
 </resources>

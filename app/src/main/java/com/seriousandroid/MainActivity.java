@@ -57,6 +57,16 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.Locale;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Collections;
+import android.view.InputDevice;
+import com.seriousandroid.input.NetricsaInputState;
+import com.seriousandroid.input.ControllerDevices;
+import com.seriousandroid.input.ControllerProfile;
 import java.net.*;
 
 import java.util.Enumeration;
@@ -122,13 +132,27 @@ public abstract class MainActivity extends Activity {
 	public float uiScale;
 	public boolean ButtonsMapping = false;
     private View selectedTouchControl;
-    private int netricsaDirection, netricsaDevice = -1, lastComputerKey;
-    private long lastComputerKeyAt;
+    private final Map<Integer, NetricsaInputState> netricsaInputs = new HashMap<>();
+    private final Map<Integer, Set<Integer>> netricsaAxes = new HashMap<>();
+    private final Set<Integer> observedControllers = new HashSet<>();
+
     private void computerKey(int vk) {
-        long now=android.os.SystemClock.uptimeMillis();
-        if(vk==lastComputerKey && now-lastComputerKeyAt<100)return;
-        lastComputerKey=vk;lastComputerKeyAt=now;
-        executeShell("MenuEvent("+vk+");");
+        if (vk == VK_ESCAPE) executeShell("HideComputer();");
+        else executeShell("MenuEvent(" + vk + ");");
+    }
+    private NetricsaInputState computerInput(int id) {
+        return netricsaInputs.computeIfAbsent(id, ignored -> new NetricsaInputState());
+    }
+    private void clearComputerInput() {
+        netricsaInputs.clear();
+        netricsaAxes.clear();
+    }
+    private void observeController(int id) {
+        if (observedControllers.add(id)) updateSoftKeyboardVisible();
+    }
+    private boolean hasPhysicalController() {
+        observedControllers.removeIf(id -> InputDevice.getDevice(id) == null);
+        return !observedControllers.isEmpty() || Utils.isThereControllers();
     }
     private void releaseTouchInput(){
         if(!isGameStarted)return;
@@ -340,7 +364,7 @@ public abstract class MainActivity extends Activity {
             }
         });
         joystick.setListener((deltaX,deltaY,ev)->{
-            if(gameState==GameState.NORMAL&&!ButtonsMapping){setAxisValue(AXIS_MOVE_LR,deltaX);setAxisValue(AXIS_MOVE_FB,deltaY);}
+            if(gameState==GameState.NORMAL&&!ButtonsMapping&&enableTouchController){setAxisValue(AXIS_MOVE_LR,deltaX);setAxisValue(AXIS_MOVE_FB,deltaY);}
         });
         for(ButtonView v:new ButtonView[]{use,crouch,jump,prev,next,fire,bomb})v.setOnTouchListener(new MyBtnListener(v.getKeycode()));
 
@@ -354,12 +378,17 @@ public abstract class MainActivity extends Activity {
 			@Override
 			public void onInputDeviceRemoved(int deviceId) {
                 if (controllerInput != null) controllerInput.disconnected(deviceId);
+                observedControllers.remove(deviceId);
+                netricsaInputs.remove(deviceId);
+                netricsaAxes.remove(deviceId);
 				updateSoftKeyboardVisible();
 			}
 
 			@Override
 			public void onInputDeviceChanged(int deviceId) {
                 if (controllerInput != null) controllerInput.disconnected(deviceId);
+                netricsaInputs.remove(deviceId);
+                netricsaAxes.remove(deviceId);
 				updateSoftKeyboardVisible();
 			}
 		};
@@ -445,6 +474,7 @@ public abstract class MainActivity extends Activity {
 	}
 
 	public void updateSoftKeyboardVisible() {
+        boolean wasVisible = enableTouchController;
 		enableTouchController = false;
 		if (gameState == GameState.NORMAL) {
 			if ("Yes".equalsIgnoreCase(showTouchController)) {
@@ -452,10 +482,11 @@ public abstract class MainActivity extends Activity {
 			} else if ("No".equalsIgnoreCase(showTouchController)) {
 				enableTouchController = false;
 			} else {
-				enableTouchController = !Utils.isThereControllers();
+				enableTouchController = !hasPhysicalController();
 			}
 		}
 		if(ButtonsMapping && gameState==GameState.NORMAL)enableTouchController=true;
+        if (wasVisible && !enableTouchController && gameState == GameState.NORMAL) releaseTouchInput();
         int keyboardVisibility = enableTouchController ? View.VISIBLE : View.INVISIBLE;
 
 		ConstraintLayout constraintView = findViewById(R.id.constraint_content);
@@ -589,7 +620,7 @@ public abstract class MainActivity extends Activity {
 		if (gameState != event.state) {
             if(controllerInput!=null)controllerInput.clear();
             if(gameState==GameState.NORMAL)releaseTouchInput();
-            netricsaDirection=0;netricsaDevice=-1;lastComputerKey=0;
+            clearComputerInput();
             if(ButtonsMapping && event.state!=GameState.NORMAL)cancelTouchEdit();
         }
         gameState = event.state;
@@ -658,6 +689,7 @@ public abstract class MainActivity extends Activity {
 	protected void onPause() {
 		super.onPause();
         foreground = false;
+        clearComputerInput();
         releaseTouchInput();
         com.seriousandroid.graphics.PerformanceEvaluator.foreground(false);
         if (controllerInput != null) controllerInput.clear();
@@ -695,20 +727,44 @@ public abstract class MainActivity extends Activity {
 	}
 
 
+    private void computerAxis(Set<Integer> next, Set<Integer> previous, int action, float value) {
+        if (NetricsaInputState.pressed(value, previous.contains(action))) next.add(action);
+    }
+
     @Override public boolean dispatchGenericMotionEvent(MotionEvent ev) {
-        if(foreground && isGameStarted && gameState==GameState.COMPUTER && ev.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)
-                && com.seriousandroid.input.ControllerDevices.isController(ev.getDevice())) {
-            if(netricsaDevice!=ev.getDeviceId()){netricsaDevice=ev.getDeviceId();netricsaDirection=0;}
-            float x=ev.getAxisValue(MotionEvent.AXIS_HAT_X),y=ev.getAxisValue(MotionEvent.AXIS_HAT_Y);
-            if(Math.abs(x)<.5f&&Math.abs(y)<.5f){x=ev.getAxisValue(MotionEvent.AXIS_X);y=ev.getAxisValue(MotionEvent.AXIS_Y);}
-            int dir=0;
-            if(Math.abs(x)>.6f&&Math.abs(x)>=Math.abs(y))dir=x<0?219:221;
-            else if(Math.abs(y)>.6f)dir=y<0?VK_UP:VK_DOWN;
-            else {float r=ev.getAxisValue(MotionEvent.AXIS_RZ);if(Math.abs(r)>.6f)dir=r<0?VK_PRIOR:VK_NEXT;
-                else if(com.seriousandroid.input.ControllerProfile.axisValue(ev,MotionEvent.AXIS_LTRIGGER)>.6f)dir=VK_PRIOR;
-                else if(com.seriousandroid.input.ControllerProfile.axisValue(ev,MotionEvent.AXIS_RTRIGGER)>.6f)dir=VK_NEXT;}
-            if(dir!=0&&dir!=netricsaDirection)computerKey(dir);
-            netricsaDirection=dir;return true;
+        boolean joystick = foreground && isGameStarted
+                && ev.getActionMasked() == MotionEvent.ACTION_MOVE
+                && ev.isFromSource(InputDevice.SOURCE_JOYSTICK)
+                && ControllerDevices.isController(ev.getDevice());
+        if (joystick) observeController(ev.getDeviceId());
+        if (joystick && gameState == GameState.COMPUTER) {
+            int id = ev.getDeviceId();
+            Set<Integer> previous = netricsaAxes.getOrDefault(id, Collections.emptySet());
+            Set<Integer> next = new LinkedHashSet<>();
+            float hx = ev.getAxisValue(MotionEvent.AXIS_HAT_X), hy = ev.getAxisValue(MotionEvent.AXIS_HAT_Y);
+            float x = ev.getAxisValue(MotionEvent.AXIS_X), y = ev.getAxisValue(MotionEvent.AXIS_Y);
+            // Prefer the hat when active; don't interpret its duplicate stick report twice.
+            if (Math.abs(hx) >= .35f || Math.abs(hy) >= .35f) { x = hx; y = hy; }
+            if (Math.abs(x) >= Math.abs(y)) {
+                computerAxis(next, previous, 219, -x);
+                computerAxis(next, previous, 221, x);
+            } else {
+                computerAxis(next, previous, VK_UP, -y);
+                computerAxis(next, previous, VK_DOWN, y);
+            }
+            float l = ControllerProfile.axisValue(ev, MotionEvent.AXIS_LTRIGGER);
+            float r = ControllerProfile.axisValue(ev, MotionEvent.AXIS_RTRIGGER);
+            computerAxis(next, previous, VK_PRIOR, l);
+            computerAxis(next, previous, VK_NEXT, r);
+            // Right stick also scrolls pages; give triggers priority.
+            if (l < .35f && r < .35f) {
+                float ry = ControllerProfile.axisValue(ev, MotionEvent.AXIS_RZ);
+                computerAxis(next, previous, VK_PRIOR, -ry);
+                computerAxis(next, previous, VK_NEXT, ry);
+            }
+            netricsaAxes.put(id, next);
+            computerInput(id).motion(next, android.os.SystemClock.uptimeMillis(), this::computerKey);
+            return true;
         }
         if (foreground && isGameStarted && gameState == GameState.NORMAL && !ButtonsMapping && controllerInput != null
                 && controllerInput.motion(ev,deadZone,ctrlAimSensibility)) return true;
@@ -729,6 +785,12 @@ public abstract class MainActivity extends Activity {
 	public boolean dispatchKeyEvent(KeyEvent event) {
 		int keyCode = event.getKeyCode();
         if (!isGameStarted || !foreground) return super.dispatchKeyEvent(event);
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0
+                && event.getDevice() != null && (KeyEvent.isGamepadButton(keyCode)
+                || Utils.isPhysicalController(event.getDevice())
+                || event.isFromSource(InputDevice.SOURCE_GAMEPAD))) {
+            observeController(event.getDeviceId());
+        }
         if (ButtonsMapping && com.seriousandroid.input.ControllerDevices.isController(event.getDevice())) return true;
         if (controllerInput != null && gameState == GameState.NORMAL && controllerInput.key(event)) return true;
         if (gameState == GameState.MENU || gameState == GameState.CONSOLE) {
@@ -862,26 +924,31 @@ public abstract class MainActivity extends Activity {
 				}
 			}
         } else if (gameState == GameState.COMPUTER) {
-            if(event.getAction()==KeyEvent.ACTION_DOWN) {
-                if(com.seriousandroid.input.InputProcessor.matchesKey(this,event,"Computer") || com.seriousandroid.input.InputProcessor.matchesKey(this,event,"Pause")) {
-                    if(event.getRepeatCount()==0)executeShell("HideComputer();");return true;
-                }
-                switch(keyCode){
-                    case KeyEvent.KEYCODE_BUTTON_B: case KeyEvent.KEYCODE_ESCAPE: case KeyEvent.KEYCODE_BACK: case KeyEvent.KEYCODE_BUTTON_START:
-                        if(event.getRepeatCount()==0)executeShell("HideComputer();");break;
-                    case KeyEvent.KEYCODE_DPAD_UP: computerKey(VK_UP);break;
-                    case KeyEvent.KEYCODE_DPAD_DOWN: computerKey(VK_DOWN);break;
-                    case KeyEvent.KEYCODE_DPAD_LEFT: computerKey(219);break;
-                    case KeyEvent.KEYCODE_DPAD_RIGHT: computerKey(221);break;
-                    case KeyEvent.KEYCODE_BUTTON_L1: computerKey(VK_LEFT);break;
-                    case KeyEvent.KEYCODE_BUTTON_R1: computerKey(VK_RIGHT);break;
-                    case KeyEvent.KEYCODE_BUTTON_L2: case KeyEvent.KEYCODE_PAGE_UP: computerKey(VK_PRIOR);break;
-                    case KeyEvent.KEYCODE_BUTTON_R2: case KeyEvent.KEYCODE_PAGE_DOWN: computerKey(VK_NEXT);break;
-                    case KeyEvent.KEYCODE_BUTTON_A: case KeyEvent.KEYCODE_ENTER: if(event.getRepeatCount()==0)computerKey(VK_RETURN);break;
-                    case KeyEvent.KEYCODE_BUTTON_X: case KeyEvent.KEYCODE_SPACE: if(event.getRepeatCount()==0)computerKey(VK_SPACE);break;
-                    case KeyEvent.KEYCODE_BUTTON_Y: if(event.getRepeatCount()==0)computerKey('5');break;
-                }
+            int action = 0;
+            if (event.getAction() == KeyEvent.ACTION_UP) {
+                computerInput(event.getDeviceId()).key(keyCode, 0, false, false,
+                        android.os.SystemClock.uptimeMillis(), this::computerKey);
+                return true;
             }
+            if (event.getAction() != KeyEvent.ACTION_DOWN || event.getRepeatCount() != 0) return true;
+            if (com.seriousandroid.input.InputProcessor.matchesKey(this,event,"Computer")
+                    || com.seriousandroid.input.InputProcessor.matchesKey(this,event,"Pause")) action = VK_ESCAPE;
+            else switch (keyCode) {
+                case KeyEvent.KEYCODE_BUTTON_B: case KeyEvent.KEYCODE_ESCAPE: case KeyEvent.KEYCODE_BACK: case KeyEvent.KEYCODE_BUTTON_START: action=VK_ESCAPE; break;
+                case KeyEvent.KEYCODE_DPAD_UP: action=VK_UP; break;
+                case KeyEvent.KEYCODE_DPAD_DOWN: action=VK_DOWN; break;
+                case KeyEvent.KEYCODE_DPAD_LEFT: action=219; break;
+                case KeyEvent.KEYCODE_DPAD_RIGHT: action=221; break;
+                case KeyEvent.KEYCODE_BUTTON_L1: action=VK_LEFT; break;
+                case KeyEvent.KEYCODE_BUTTON_R1: action=VK_RIGHT; break;
+                case KeyEvent.KEYCODE_BUTTON_L2: case KeyEvent.KEYCODE_PAGE_UP: action=VK_PRIOR; break;
+                case KeyEvent.KEYCODE_BUTTON_R2: case KeyEvent.KEYCODE_PAGE_DOWN: action=VK_NEXT; break;
+                case KeyEvent.KEYCODE_BUTTON_A: case KeyEvent.KEYCODE_ENTER: action=VK_RETURN; break;
+                case KeyEvent.KEYCODE_BUTTON_X: case KeyEvent.KEYCODE_SPACE: action=VK_SPACE; break;
+                case KeyEvent.KEYCODE_BUTTON_Y: action='5'; break;
+            }
+            if (action != 0) computerInput(event.getDeviceId()).key(keyCode, action, true, false,
+                    android.os.SystemClock.uptimeMillis(), this::computerKey);
             return true;
 		} else if (gameState != GameState.INTRO) {
 			if (event.getRepeatCount() == 0) {
@@ -1138,7 +1205,7 @@ public abstract class MainActivity extends Activity {
 	public void syncOptions() {
 		SharedPreferences preferences = GameRuntime.preferences(this);
 		useGyroscope = preferences.getBoolean("use_gyroscope", false);
-		showTouchController = preferences.getString("showTouchController", "Yes");
+		showTouchController = preferences.getString("showTouchController", "Auto");
 		gyroSensibility = preferences.getInt("gyro_sensibility", 50) / 100.f;
 		aimViewSensibility = preferences.getInt("aimView_sensibility", 100) / 100.f;
 		ctrlAimSensibility = preferences.getInt("ctrl_aimSensibility", 100) / 100.f;
@@ -1210,6 +1277,7 @@ public abstract class MainActivity extends Activity {
                     else if(event.getActionMasked()==MotionEvent.ACTION_MOVE)moveTouchControl(v,event.getRawX()+dX,event.getRawY()+dY);
                 }return true;
             }
+            if (!enableTouchController || gameState != GameState.NORMAL) { tracking=false; return true; }
             switch(event.getActionMasked()){
                 case MotionEvent.ACTION_DOWN:
                     getWindow().getDecorView().requestUnbufferedDispatch(event);
