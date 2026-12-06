@@ -1,7 +1,11 @@
 # SeriousAndroid
 
+<img src="app/src/main/res/drawable-nodpi/seriousandroid_logo.png" alt="SeriousAndroid" width="128">
+
+**0.5 — Versión candidata para uso personal**
+
 ![Platform](https://img.shields.io/badge/Plataforma-Android-3DDC84?logo=android)
-![Architecture](https://img.shields.io/badge/Objetivo-ARM64-blue)
+![Architecture](https://img.shields.io/badge/Objetivo-ARM32%20%2F%20ARM64-blue)
 ![Language](https://img.shields.io/badge/Lenguaje-C%2B%2B-00599C?logo=cplusplus)
 ![Language](https://img.shields.io/badge/Lenguaje-Java-orange)
 ![Status](https://img.shields.io/badge/Estado-En%20desarrollo-yellow)
@@ -12,11 +16,11 @@
 
 ## Acerca del proyecto
 
-SeriousAndroid es un port nativo de código abierto de Serious Sam Classic para Android, basado en el Serious Engine de Croteam y en las adaptaciones anteriores desarrolladas por Aarcangeli y Skyrimus.
+SeriousAndroid es un port nativo de código abierto de Serious Sam Classic para Android, basado en el Serious Engine de Croteam y en las adaptaciones anteriores de código abierto para Android (véase [colaboradores](CONTRIBUTORS.txt)).
 
 El proyecto busca mejorar la experiencia original en Android mediante controles avanzados, optimizaciones para consolas portátiles, mejoras de usabilidad y mantenimiento a largo plazo.
 
-SeriousAndroid está orientado a ambos encuentros clásicos mediante una única base de código y aplicaciones Android independientes.
+SeriousAndroid está orientado a ambos encuentros clásicos mediante un único APK, con dos motores nativos y datos independientes.
 
 ## Juegos compatibles
 
@@ -43,9 +47,7 @@ SeriousAndroid está orientado a ambos encuentros clásicos mediante una única 
 
 SeriousAndroid se encuentra actualmente en desarrollo.
 
-Se desarrollaron y compilaron prototipos de controles para la Retroid Pocket 6. Su integración en este repositorio y la validación completa en ambos juegos están en curso.
-
-La base inicial de desarrollo corresponde a la versión v1.05.3 de Skyrimus.
+La versión 0.5 integra perfiles JSON compartidos, calibración de mandos, presets gráficos, evaluador de rendimiento, skins y editor táctil, navegación NETRICSA y verificación de archivos GRO. La validación completa en la RP6 sigue pendiente.
 
 ## Dispositivos objetivo
 
@@ -55,173 +57,44 @@ La compatibilidad con otras consolas portátiles, teléfonos inteligentes, table
 
 ## Instalación
 
-SeriousAndroid requiere los archivos originales de los juegos. Este repositorio no incluye recursos comerciales.
+Instala el único APK de SeriousAndroid (`com.seriousandroid`). No incluye los archivos comerciales originales de los juegos.
 
-Los APK estarán disponibles en la sección de [GitHub Releases](https://github.com/mnarvaezl1999/Serious-Android/releases) cuando se publiquen las compilaciones.
+1. Copia los archivos `.gro` de cada instalación original de PC a una carpeta accesible y separada en Android. Para TFE copia también `Levels`.
+2. Abre SeriousAndroid, selecciona **Importar carpeta del juego** para el juego correspondiente y elige la carpeta con sus datos originales, no la raíz del almacenamiento.
+3. Cuando finalice la importación, selecciona **Jugar**. El lanzador comprueba `1_00_a.gro` o `1_00c.gro` (TFE) o `SE1_00.gro` (TSE); se requiere el conjunto completo de archivos originales.
+4. Utiliza **Monitor de mandos** desde el lanzador, incluso sin datos de los juegos.
 
-### Serious Sam Classic: The First Encounter
-
-1. Adquiere una copia legítima de [Serious Sam Classic: The First Encounter](https://store.steampowered.com/app/41050/Serious_Sam_Classic_The_First_Encounter/).
-2. Localiza el directorio de instalación original del juego.
-3. Descarga e instala el APK correspondiente a TFE desde GitHub Releases, cuando esté disponible.
-4. Crea un directorio llamado `SeriousSamTFE` en el almacenamiento compartido de tu dispositivo Android.
-5. Copia todos los archivos `.gro` y el directorio `Levels` desde la instalación original.
-
-Archivos esperados:
-
-```
-SeriousSamTFE/
-├── Levels/
-├── 1_00_ExtraTools.gro
-├── 1_00_music.gro
-├── 1_00c.gro
-├── 1_00c_Logo.gro
-├── 1_00c_scripts.gro
-└── 1_04_patch.gro
-```
-
-6. Inicia el juego.
-7. Concede los permisos de almacenamiento si se solicitan.
-
-### Serious Sam Classic: The Second Encounter
-
-1. Adquiere una copia legítima de [Serious Sam Classic: The Second Encounter](https://store.steampowered.com/app/41060/Serious_Sam_Classic_The_Second_Encounter/).
-2. Localiza el directorio de instalación original del juego.
-3. Descarga e instala el APK correspondiente a TSE desde GitHub Releases, cuando esté disponible.
-4. Crea un directorio llamado `SeriousSamTSE` en el almacenamiento compartido de tu dispositivo Android.
-5. Copia todos los archivos `.gro` desde la instalación original.
-
-Archivos esperados:
-
-```
-SeriousSamTSE/
-├── SE1_00.gro
-├── SE1_00_Extra.gro
-├── SE1_00_ExtraTools.gro
-├── SE1_00_Levels.gro
-├── SE1_00_Logo.gro
-├── SE1_00_Music.gro
-├── 1_04_patch.gro
-└── 1_07_tools.gro
-```
-
-6. Inicia el juego.
-7. Concede los permisos de almacenamiento si se solicitan.
+Los datos originales se guardan en `Android/obb/com.seriousandroid/sstfe` y `sstse`. Las partidas y los datos modificables se guardan en `Android/data/com.seriousandroid/files/sstfe` y `sstse`. Las instalaciones anteriores no se eliminan ni migran automáticamente.
 
 ## Compilación desde el código fuente
 
-### Requisitos
-
-El entorno inicial conserva las herramientas de compilación utilizadas en los prototipos anteriores.
-
 | Componente | Versión |
 |---|---|
-| JDK para Gradle | 8 |
-| JDK para SDK Manager | 17 |
-| Gradle Wrapper | 5.6.4 |
-| Android SDK | API 28 |
-| Android Build Tools | 28.0.3 |
-| Android NDK | 19.2.5345600 |
-| CMake | 3.10.2.4988404 |
-| Arquitectura objetivo | arm64-v8a |
+| JDK | 17 |
+| Gradle Wrapper | 8.9 |
+| Android Gradle Plugin | 8.7.2 |
+| Android SDK (compile/target) | 30 |
+| Android NDK | 27.0.12077973 |
+| CMake | 3.22.1 |
+| Arquitecturas | arm64-v8a, armeabi-v7a |
 | Tipo de compilación | Release |
 
-La configuración podrá cambiar conforme avance el desarrollo.
+Abre el repositorio en Android Studio y sincroniza Gradle. En Windows compila el APK unificado:
 
-### Clonar el repositorio
-
-```bash
-git clone --recurse-submodules https://github.com/mnarvaezl1999/Serious-Android.git
-cd Serious-Android
-git submodule update --init --recursive
+```powershell
+.\gradlew.bat :app:assembleRelease -PdevSigning --no-configuration-cache --no-parallel --stacktrace
 ```
 
-### Utilizando Android Studio
+`-PdevSigning` usa el certificado local de depuración de Android para pruebas de instalación; no es una clave de distribución. Para una firma permanente configura tu propio `signing.properties` (consulta el ejemplo) y omite `-PdevSigning`. Conserva las claves privadas y credenciales fuera de Git. Utiliza el mismo certificado para futuras actualizaciones.
 
-1. Instala [Android Studio](https://developer.android.com/studio).
-2. Abre el repositorio clonado.
-3. Configura el proyecto para utilizar JDK 8 con Gradle.
-4. Instala los paquetes necesarios de Android SDK, NDK y CMake.
-5. Selecciona la variante de compilación TFE o TSE.
-6. Conecta un dispositivo Android con la depuración USB habilitada.
-7. Compila y ejecuta la aplicación.
-
-Puede ser necesario utilizar una versión compatible de Android Studio debido a la configuración antigua de Gradle.
-
-### Utilizando la línea de comandos
-
-Descarga las herramientas de línea de comandos de Android SDK e instala los paquetes necesarios utilizando JDK 17.
-
-```bash
-sdkmanager "platforms;android-28" "build-tools;28.0.3" "ndk;19.2.5345600" "cmake;3.10.2.4988404" "platform-tools"
-```
-
-Acepta las licencias de Android SDK:
-
-```bash
-sdkmanager --licenses
-```
-
-Crea un archivo `local.properties` en la raíz del repositorio.
-
-Ejemplo para Windows:
-
-```properties
-sdk.dir=C:/AndroidSDK
-ndk.dir=C:/AndroidSDK/ndk/19.2.5345600
-cmake.dir=C:/AndroidSDK/cmake/3.10.2.4988404
-```
-
-Ajusta las rutas según tu instalación local.
-
-Utiliza un directorio SDK independiente si los paquetes modernos generan incompatibilidades con el plugin antiguo de Android Gradle.
-
-Cambia a JDK 8 antes de ejecutar Gradle.
-
-Para compilar ambos juegos en Linux o macOS:
-
-```bash
-bash gradlew :app:assembleTFERelease :app:assembleTSERelease --no-daemon --stacktrace
-```
-
-En Windows:
-
-```cmd
-gradlew.bat :app:assembleTFERelease :app:assembleTSERelease --no-daemon --stacktrace
-```
-
-Los APK generados deberían encontrarse en:
-
-```text
-app/build/outputs/apk/
-```
-
-### Firma de los APK
-
-Los APK Release destinados a distribución deben estar firmados.
-
-Puedes generar una clave de firma mediante:
-
-```bash
-keytool -genkeypair -v -keystore release.keystore -alias seriousandroid -keyalg RSA -keysize 2048 -validity 10000
-```
-
-Configura las credenciales mediante la configuración de firma admitida por Gradle.
-
-Mantén las claves y credenciales fuera del control de versiones. Las futuras actualizaciones de la aplicación deberán utilizar un certificado de firma compatible.
-
-### GitHub Actions
-
-Se implementarán compilaciones automatizadas para generar APK ARM64 independientes de TFE y TSE directamente desde este repositorio.
-
-El estado de las compilaciones y sus artefactos estarán disponibles en [GitHub Actions](https://github.com/mnarvaezl1999/Serious-Android/actions) cuando se configure la integración continua.
+El APK se genera en `app/build/outputs/apk/release/`. Las dos bibliotecas nativas se compilan desde el mismo motor mediante módulos Gradle independientes. Consulta [la arquitectura unificada](docs/UNIFIED-ARCHITECTURE.md) para conocer las limitaciones y las pruebas pendientes. Se ha retirado la configuración de CI heredada; la compilación automatizada propia sigue pendiente.
 
 ## Hoja de ruta
 
 - [x] Crear el fork SeriousAndroid.
-- [ ] Integrar el mapper de controles existente en el código fuente.
+- [x] Integrar perfiles JSON y mapper de mandos físicos.
 - [ ] Establecer compilaciones ARM64 reproducibles.
-- [ ] Implementar un sistema de versiones independiente.
+- [x] Implementar un sistema de versiones independiente.
 - [ ] Configurar la firma permanente de los APK.
 - [ ] Mejorar la asignación y calibración de controles.
 - [ ] Mejorar la navegación mediante mando.
@@ -245,8 +118,7 @@ Al reportar un problema, incluye el modelo del dispositivo, la versión de Andro
 SeriousAndroid se desarrolla sobre el trabajo de:
 
 - [Croteam](https://github.com/Croteam-official/Serious-Engine) — Motor Serious Engine original.
-- [Aarcangeli](https://github.com/aarcangeli/Serious-Sam-Android) — Adaptación para Android.
-- [Skyrimus](https://github.com/Skyrimus/Serious-Sam-Android) — Continuación del desarrollo para Android.
+- [Colaboradores](CONTRIBUTORS.txt) — Desarrollo previo y contribuciones para Android.
 - [Mauricio Narváez](https://github.com/mnarvaezl1999) — Responsable del proyecto SeriousAndroid.
 - Todos los colaboradores del motor original y sus adaptaciones posteriores.
 

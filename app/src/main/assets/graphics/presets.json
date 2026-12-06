@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "presets": [
+    {"id":"performance", "scale":"Half", "fps":60, "normalTexture":7, "animationTexture":6, "effectTexture":6, "lensFlare":1},
+    {"id":"balanced", "scale":"ThreeQuarter", "fps":60, "normalTexture":8, "animationTexture":7, "effectTexture":7, "lensFlare":2},
+    {"id":"quality", "scale":"Full", "fps":60, "normalTexture":9, "animationTexture":8, "effectTexture":8, "lensFlare":3},
+    {"id":"stable30", "scale":"Full", "fps":30, "normalTexture":8, "animationTexture":7, "effectTexture":7, "lensFlare":2},
+    {"id":"low", "scale":"Quarter", "fps":30, "normalTexture":6, "animationTexture":5, "effectTexture":5, "lensFlare":0}
+  ]
+}

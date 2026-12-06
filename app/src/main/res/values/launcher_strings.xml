@@ -1,0 +1,12 @@
+<resources>
+    <string name="launcher_subtitle">Choose a game. Import the folder from your original PC installation first.</string>
+    <string name="launcher_play">Play</string>
+    <string name="launcher_import">Import game folder</string>
+    <string name="launcher_importing">Importing files…</string>
+    <string name="launcher_ready">Main archive detected — all original game files are still required.</string>
+    <string name="launcher_missing">Missing: %1$s</string>
+    <string name="launcher_missing_data">Import the original game files from the launcher first.</string>
+    <string name="launcher_no_picker">No system document picker available.</string>
+    <string name="launcher_import_done">Import finished. %1$d new files copied; existing files were not overwritten.</string>
+    <string name="launcher_import_failed">Import failed: %1$s</string>
+</resources>

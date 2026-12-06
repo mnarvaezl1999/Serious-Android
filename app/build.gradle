@@ -1,6 +1,5 @@
-apply plugin: 'com.android.application'
 
-def H3D_FOLDER = file('../Serious-Engine/Sources/H3D')
+apply plugin: 'com.android.application'
 
 /**
  * Get version and version code from environment or version.properties
@@ -41,7 +40,7 @@ def getSigningInfo() {
                     keyPassword KEY_PASSWORD.trim()
                     storeFile file(STORE_FILE.trim())
                     storePassword STORE_PASSWORD.trim()
-                    v2SigningEnabled false
+                    v2SigningEnabled true
                 }
             }
         }
@@ -52,7 +51,7 @@ def getSigningInfo() {
     if (propFile.canRead()) {
         Properties props = new Properties()
 
-        def is = new FileInputStream(propFile);
+        def is = new FileInputStream(propFile)
         props.load(is)
         is.close()
 
@@ -63,7 +62,7 @@ def getSigningInfo() {
                     keyPassword props['KEY_PASSWORD'].trim()
                     storeFile file(props['STORE_FILE'].trim())
                     storePassword props['STORE_PASSWORD'].trim()
-                    v2SigningEnabled false
+                    v2SigningEnabled true
                 }
             }
         }
@@ -72,135 +71,87 @@ def getSigningInfo() {
 }
 
 android {
+    namespace 'com.seriousandroid'
+    compileSdkVersion 30
 
-    def signing = getSigningInfo()
+    def devSigning = project.hasProperty('devSigning')
+    def signing = devSigning ? null : getSigningInfo()
     def ver = getReleaseVersion()
 
-    println("Serious-Sam-Android v${ver.version} (${ver.versionCode})")
-    if (signing) {
-        println("Signing as '${signing.keyAlias}' (keyStore: $signing.storeFile)")
+    // Allow local development builds with the legacy target SDK.
+    // Keep all other lint checks enabled.
+    if (devSigning) {
+        lint {
+            disable 'ExpiredTargetSdkVersion'
+        }
     }
 
-	task copyH3DLibs64(type: Copy) {
-		println("Copying H3D x64 libs")
-		def arm64V8aDir = file("${buildDir}/intermediates/cmake/TSERelease/obj/arm64-v8a")
-		// Copy libraries for arm64-v8a
-		from(arm64V8aDir) {
-			include '*H3D*'
-		}
-		into("src/main/libs_tse_h3d/arm64-v8a")
-	}
-
-	task copyH3DLibs32(type: Copy) {
-		println("Copying H3D x32 libs")
-		// Define source directories for different architectures
-		def armeabiV7aDir = file("${buildDir}/intermediates/cmake/TSERelease/obj/armeabi-v7a")
-		// Copy libraries for armeabi-v7a
-		from(armeabiV7aDir) {
-			include '*H3D*'
-		}
-		into("src/main/libs_tse_h3d/armeabi-v7a")
-	}
-
-	task copyAllH3DLibs {
-		dependsOn 'copyH3DLibs64', 'copyH3DLibs32'
-	}
-
-    compileSdkVersion 30
     defaultConfig {
-        applicationId "com.github.aarcangeli.serioussamandroid"
+        applicationId 'com.seriousandroid'
         minSdkVersion 24
+        targetSdkVersion 30
         versionCode ver.versionCode
         versionName ver.version
-        setProperty("archivesBaseName", "SeriousSamAndroid-v$versionName")
+        setProperty('archivesBaseName', "SeriousAndroid-v${ver.version}")
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         vectorDrawables.useSupportLibrary = true
-        externalNativeBuild {
-            cmake {
-                cppFlags "-fexceptions"
-                abiFilters "armeabi-v7a", "arm64-v8a"
-                arguments "-DSSA_VERSION=" + versionName
-				arguments "-DANDROID_ARM_NEON=ON"
-            }
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a'
         }
     }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    sourceSets {
+        main {
+            // Temporary legacy icon/banner/splash.
+            res.srcDirs = ['src/main/res', 'src/main/res_tse']
+        }
+    }
+
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
+
     buildTypes {
         debug {
-            if (signing) {
-                signingConfig signing
-            }
             debuggable true
-            jniDebuggable true
         }
+
         release {
-            if (signing) {
+            // Development signing is opt-in.
+            if (devSigning) {
+                signingConfig signingConfigs.debug
+            } else if (signing) {
                 signingConfig signing
             }
-			debuggable true
+
+            debuggable false
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
-    flavorDimensions "version"
-    productFlavors {
-        TSE {
-		dimension "version"
-		applicationId "com.skyrimus.serioussam.tse"
-		versionNameSuffix "-TSE"
-		buildConfigField('String','home','"SeriousSamTSE"')
-		sourceSets {
-			TSE {
-				res.srcDirs = ['src/main/res_tse','src/main/res']
-				jniLibs.srcDirs = ['src/main/libs_tse_adv/']
-				if(!H3D_FOLDER.exists()) {
-					jniLibs.srcDirs += ['src/main/libs_tse_h3d/']
-				} else {
-					afterEvaluate {
-						tasks.findByName('externalNativeBuildTSERelease')?.finalizedBy(copyAllH3DLibs)
-					}
-				}
-			}
-		}
-	}
-        TFE {
-		dimension "version"
-		applicationId "com.skyrimus.serioussam.tfe"
-		versionNameSuffix "-TFE"
-		buildConfigField('String','home','"SeriousSamTFE"')
-		sourceSets {
-			TFE {
-			res.srcDirs = ['src/main/res_tfe','src/main/res']
-			jniLibs.srcDirs = ['src/main/libs_tfe/']
-			}
-		}
-        externalNativeBuild {
-				cmake {
-					cppFlags "-fexceptions"
-					arguments "-DFIRST_ENCOUNTER=1"
-				}
-			}
-		}
-    }
-		
-    externalNativeBuild {
-        cmake {
-            path "../CMakeLists.txt"
-        }
-    }
-    namespace 'com.github.aarcangeli.serioussamandroid'
 }
 
 dependencies {
+    implementation project(':runtime-tfe')
+    implementation project(':runtime-tse')
+
+    implementation 'androidx.documentfile:documentfile:1.0.1'
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation 'androidx.appcompat:appcompat:1.0.0'
-    testImplementation 'junit:junit:4.12'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.1'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.1.0'
     implementation 'androidx.constraintlayout:constraintlayout:1.1.3'
     implementation 'org.greenrobot:eventbus:3.1.1'
     implementation 'com.github.sergioroprado:KeyboardHeightProvider:1.0.4-Egemen'
-	implementation 'com.google.code.gson:gson:2.8.6'
-	implementation 'com.liulishuo.filedownloader:library:1.7.7'
+    implementation 'com.google.code.gson:gson:2.8.6'
+
+    testImplementation 'junit:junit:4.12'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.1.0'
 }
 
 java {

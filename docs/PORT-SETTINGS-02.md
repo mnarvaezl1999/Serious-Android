@@ -1,0 +1,23 @@
+# SeriousAndroid — Port settings and data diagnostics (02)
+
+This patch builds on `seriousandroid-unified-architecture-01.patch`. It does not touch Gradle or signing, application ID, native module names, save directories or the original controller monitor.
+
+## Data manager
+
+Select a folder containing the user's own game data. New GRO archives are checked by reading ZIP entries and computing CRC32; repair explicitly replaces same-name GRO archives only after checking the temporary copy. Replacement is atomic per file, **not** across the whole installation. No source files, saves or user settings are removed. Loose original resource directories are also copied without replacing existing files. A cross-process file lock excludes import/repair while that game's runtime is alive. Exit the game before repairing. The audit lists installed archives and the last error reported through the native error callback (not necessarily the latest attempted launch if there was no new callback). CRC cannot establish completeness or authenticity; a valid but incompatible or missing archive may still prevent play. Send the exact error and report for TFE. No copyrighted game data or external downloads are bundled.
+
+## Controller profiles
+
+`files/controller-profiles/<vendorId>-<productId>.json` in app-private storage (name hash suffix for devices reporting 0/0). Both runtimes load the same version-1 JSON when an active controller is selected. In the editor, choose a connected device, select an action and press a button or move an axis, then Save. Long press clears; defaults/reset/import are drafts until Save. Export/import use SAF. Calibration -1 inherits per-game preferences. Axis direction for sticks: move right/down (or the desired positive direction) to capture, move left/up for inversion. Some controllers need moving gently through center so capture sees neutral first. Digital and analog bindings are combined with hysteresis, including independent trigger axes (GAS/BRAKE fallback). START opens/closes the pause menu and SELECT toggles/closes the console by default; these two actions require digital buttons. Legacy A/B/D-pad menu navigation remains unchanged. Keyboard and touch continue to use their legacy routes. Only one active physical controller is supported; switching devices releases the previous device, and disconnect/pause/state change clear pressed actions. Simultaneous touch and controller actions that share native flags are not yet independently reference-counted. Chords, multiple named profiles for the same VID/PID, and full menu remapping are future work. No claim of compatibility with Dolphin profile files.
+
+## Graphics
+
+Preset definitions: `app/src/main/assets/graphics/presets.json`. Resolution scale, native FPS cap, texture sizes and lens flare quality apply per game. Scale is the factor in both dimensions (75% = 56.25% of native pixels). Texture reload is deferred to the active render thread. The prior manual rendering options remain. Applying a preset modifies the listed graphics parameters only; the other manual settings are preserved. The evaluator accumulates 30 seconds of live native frame intervals, excluding menus, demos, first/transition intervals and gaps >= 2 seconds (e.g. resume). Slow frame threshold >25 ms for a 60 FPS target, >50 ms for 30 FPS. It provides average FPS, percentage of slow intervals, test duration and a heuristic preset recommendation, not a GPU score or guarantee. Test the same demanding level/area for comparability. Recommendation never applies automatically. Test is in-memory until completion and does not survive process termination; completed result saved in per-game preferences. Use Settings from launcher or game. New user-facing strings EN/ES. Native menu Spanish glyph rendering needs device testing.
+
+## Device smoke test
+
+1. Install signed update over the existing app (same key); don't uninstall or clear app data.
+2. Open launcher, verify TFE archives and reproduce the error; copy the report. Repair from the original folder with TFE fully closed, verify again. Test TSE independently.
+3. Connect RP6 controller, inspect the monitor; save a profile, export JSON, re-import and save. Test both games: START, SELECT, both sticks, triggers independently, disconnect/reconnect, pause/resume, weapon change. Verify TSE sniper zoom and legacy touch controls.
+4. Apply Balanced, resume, confirm 75% resolution and 60 FPS cap; test 30 s real gameplay. Return to settings; confirm results, apply recommended preset, retest.
+5. Confirm previous saves/configs and both games remain present. Historic credits are intentionally retained; operational old links and obsolete update manifest removed.

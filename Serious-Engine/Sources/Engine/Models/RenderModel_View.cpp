@@ -943,7 +943,7 @@ static void FlushElements( INDEX ctElem, INDEX_T *pai)
   // choose rendering mode
   extern INDEX mdl_bShowStrips;
   if( _bMultiPlayer) mdl_bShowStrips = 0; // don't allow in multiplayer mode!
-  mdl_bShowStrips = 0; // aarcangeli: don't allow in android
+  mdl_bShowStrips = 0; // Disable strip visualization on Android; attribution in CONTRIBUTORS.txt.
   if( !mdl_bShowStrips) {
     _pfModelProfile.StartTimer( CModelProfile::PTI_VIEW_DRAWELEMENTS);
     _pfModelProfile.IncrementTimerAveragingCounter( CModelProfile::PTI_VIEW_DRAWELEMENTS, ctElem/3);

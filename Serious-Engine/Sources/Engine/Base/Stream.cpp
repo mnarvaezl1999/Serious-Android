@@ -39,6 +39,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include <Engine/Templates/Stock_CTextureData.h>
 #include <Engine/Templates/Stock_CModelData.h>
 #include <dirent.h>
+#include <strings.h>
 #include <config.h>
 
 #include "iconvlite.h"
@@ -61,6 +62,7 @@ ULONG _ulVirtuallyAllocatedSpaceTotal = 0;
 CTFileName _fnmApplicationPath;
 // global string with application path
 CTFileName _fnmApplicationLibPath;
+CTFileName _fnmGameDataPath;
 // global string with filename of the started application
 CTFileName _fnmApplicationExe;
 // global string with current MOD path
@@ -127,7 +129,8 @@ void findGroInsideDirectory(CTFileName filename) {
   if (dir) {
     struct dirent *ent;
     while ((ent = readdir(dir)) != NULL) {
-      if (CTString(ent->d_name).Matches("*.gro")) {
+      const size_t nameLength = strlen(ent->d_name);
+      if (nameLength >= 4 && strcasecmp(ent->d_name + nameLength - 4, ".gro") == 0) {
         UNZIPAddArchive(filename + ent->d_name);
       }
     }
@@ -199,6 +202,9 @@ void InitStreams(void) {
 
   // for each group file in base directory
   findGroInsideDirectory(_fnmApplicationPath);
+  if (_fnmGameDataPath != "" && _fnmGameDataPath != _fnmApplicationPath) {
+    findGroInsideDirectory(_fnmGameDataPath);
+  }
 
   // if there is a mod active
   if (_fnmMod != "") {

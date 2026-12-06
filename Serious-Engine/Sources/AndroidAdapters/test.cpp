@@ -66,7 +66,7 @@ void ciao() {
 
 //    DIR *dir;
 //    struct dirent *ent;
-//    if ((dir = opendir("/data/user/0/com.github.aarcangeli.serioussamandroid")) != NULL) {
+//    if ((dir = opendir("/data/user/0/com.seriousandroid")) != NULL) {
 //        /* print all the files and directories within directory */
 //        while ((ent = readdir(dir)) != NULL) {
 //            printf("%s\n", ent->d_name);

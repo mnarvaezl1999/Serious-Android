@@ -1,4 +1,5 @@
-// Android dedicated server implementation by Skyrimus (now works on arm64)
+// Android dedicated server implementation (arm64 support).
+// Original implementation attribution: CONTRIBUTORS.txt at the repository root.
 
 #include <signal.h>
 #include "StdAfx.h"

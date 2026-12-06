@@ -134,7 +134,7 @@ CTextureObject *_ptoLogoEAX = NULL;
 #ifdef FIRST_ENCOUNTER
 CTString sam_strVersion = SSA_VERSION;
 CTString sam_strModName = TRANS("-   T H E  F I R S T  E N C O U N T E R   -");
-CTString sam_strBackLink = TRANS("https://github.com/Skyrimus/Serious-Sam-Android");
+CTString sam_strBackLink = "https://github.com/mnarvaezl1999/Serious-Android";
 
 CTString sam_strFirstLevel = "Levels\\01_Hatshepsut.wld";
 CTString sam_strIntroLevel = "Levels\\Intro.wld";
@@ -145,7 +145,7 @@ CTString sam_strTrainingLevel = "Levels\\KarnakDemo.wld";
 #else
 CTString sam_strVersion = SSA_VERSION;
 CTString sam_strModName = TRANS("-   T H E  S E C O N D  E N C O U N T E R   -");
-CTString sam_strBackLink = TRANS("https://github.com/Skyrimus/Serious-Sam-Android");
+CTString sam_strBackLink = "https://github.com/mnarvaezl1999/Serious-Android";
 
 CTFileName sam_strFirstLevel = CTString("Levels\\LevelsMP\\1_0_InTheLastEpisode.wld");
 CTFileName sam_strIntroLevel = CTString("Levels\\LevelsMP\\Intro.wld");
@@ -316,6 +316,13 @@ void ViewportResized() {
 
 void MenuEvent(void* pArgs) {
   INDEX vk = NEXTARGUMENT(INDEX);
+  if (_pGame->gm_csComputerState == CS_ON || _pGame->gm_csComputerState == CS_TURNINGON) {
+    MSG msg;
+    msg.message = WM_KEYDOWN;
+    msg.wParam = vk;
+    _pGame->ComputerKeyDown(msg);
+    return;
+  }
   MenuOnKeyDown(vk);
 
   if (_pGame->gm_csConsoleState != CS_OFF && _pGame->gm_csConsoleState != CS_ONINBACKGROUND) {
@@ -347,6 +354,21 @@ static void PlayDemo(void* pArgs)
   CTFileName fnDemo = "Demos\\" + strDemoFilename + ".dem";
   extern BOOL LSLoadDemo(const CTFileName &fnm);
   LSLoadDemo(fnDemo);
+}
+
+// Defer texture reload until the native render thread has a valid window/context.
+static bool portGraphicsPending = false;
+static INDEX portNormal, portAnimation, portEffect, portFlare;
+static void ApplyPortGraphics(void* pArgs) {
+  INDEX normal = NEXTARGUMENT(INDEX);
+  INDEX animation = NEXTARGUMENT(INDEX);
+  INDEX effect = NEXTARGUMENT(INDEX);
+  INDEX flare = NEXTARGUMENT(INDEX);
+  portNormal = Clamp(normal, (INDEX)6, (INDEX)9);
+  portAnimation = Clamp(animation, (INDEX)5, (INDEX)8);
+  portEffect = Clamp(effect, (INDEX)5, (INDEX)8);
+  portFlare = Clamp(flare, (INDEX)0, (INDEX)3);
+  portGraphicsPending = true;
 }
 
 static void ApplyRenderingPreferences(void)
@@ -625,6 +647,7 @@ BOOL Init()
 
   _pShell->DeclareSymbol("persistent user INDEX sam_iVideoSetup;", (void *)     &sam_iVideoSetup);
   _pShell->DeclareSymbol("user void ApplyRenderingPreferences(void);", (void *) &ApplyRenderingPreferences);
+  _pShell->DeclareSymbol("user void ApplyPortGraphics(INDEX, INDEX, INDEX, INDEX);", (void *) &ApplyPortGraphics);
   _pShell->DeclareSymbol("user void ApplyVideoMode(void);", (void *)            &ApplyVideoMode);
 
   _pShell->DeclareSymbol("user INDEX sam_bMenu;", (void *)         &sam_bMenu);
@@ -689,7 +712,8 @@ BOOL Init()
   LoadAndForceTexture(_toLogoEAX,  _ptoLogoEAX,  CTFILENAME("Textures\\Logo\\LogoEAX.tex"));
 
   // !! NOTE !! Re-enable these to allow mod support.
-  LoadStringVar(CTString("Data\\Var\\Sam_Version.var"), sam_strVersion);
+  // The imported PC data may contain a different game version. Display the port version.
+  sam_strVersion = SSA_VERSION;
   LoadStringVar(CTString("Data\\Var\\ModName.var"), sam_strModName);
   CPrintF(TRANS("Serious Sam version: %s\n"), (const char *) sam_strVersion);
   CPrintF(TRANS("Active mod: %s\n"), (const char *) sam_strModName);
@@ -964,6 +988,23 @@ void DoGame(void)
       g_cb.setSeriousState(GS_NORMAL);
     }
 
+    // Measure actual native frame intervals only in live gameplay. Exclude transitions.
+    static bool previousNormal = false;
+    static int64_t measuredNs = 0;
+    static int measuredFrames = 0, late60 = 0, late30 = 0;
+    bool normal = g_cb.gameState == GS_NORMAL && _pGame->gm_bGameOn;
+    if (normal && previousNormal && deltaFrame > 0 && deltaFrame < 2000000000LL) {
+      measuredNs += deltaFrame; ++measuredFrames;
+      if (deltaFrame > 25000000LL) ++late60;
+      if (deltaFrame > 50000000LL) ++late30;
+      if (measuredNs >= 1000000000LL) {
+        if (g_cb.reportFrameSample) g_cb.reportFrameSample(measuredNs, measuredFrames, late60, late30);
+        measuredNs = 0; measuredFrames = late60 = late30 = 0;
+      }
+    } else {
+      measuredNs = 0; measuredFrames = late60 = late30 = 0;
+    }
+    previousNormal = normal;
     // done with all
     pdp->Unlock();
 
@@ -1333,6 +1374,11 @@ void seriousSubMain() {
 
   while(_bRunning && !_fnmModToLoad.Length()) {
     g_cb.syncSeriousThreads();
+    if (portGraphicsPending) {
+      portGraphicsPending = false;
+      CTString cmd(0, "tex_iNormalSize=%d;tex_iAnimationSize=%d;tex_iEffectSize=%d;gfx_iLensFlareQuality=%d;sam_iVideoSetup=1;RefreshTextures();SaveOptions();", portNormal, portAnimation, portEffect, portFlare);
+      _pShell->Execute(cmd);
+    }
 	setControls(g_cb.g_IncomingControls);
     // when all messages are removed, window has surely changed
     _bWindowChanging = FALSE;

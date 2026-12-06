@@ -15,3 +15,15 @@ app/release
 /cmake-*
 release.keystore
 logs
+/app/build/
+/runtime-tfe/build/
+/runtime-tse/build/
+
+# Private signing credentials and local APK / commercial game files
+*.jks
+*.keystore
+*.p12
+*.apk
+*.gro
+# Resources shipped with the original open-source engine distribution
+!/Serious-Engine/SE1_10.gro

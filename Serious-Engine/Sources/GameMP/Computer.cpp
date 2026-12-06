@@ -974,6 +974,15 @@ void CGame::ComputerKeyDown(MSG msg)
     case '3': _cmtWantedType = CMT_ENEMIES     ; return;
     case '4': _cmtWantedType = CMT_BACKGROUND  ; return;
     case '5': _cmtWantedType = CMT_STATISTICS  ; return;
+    // Controller shoulder buttons cycle through the five NETRICSA categories.
+    case VK_LEFT:
+    case VK_RIGHT: {
+      const CompMsgType groups[] = { CMT_INFORMATION, CMT_WEAPONS, CMT_ENEMIES, CMT_BACKGROUND, CMT_STATISTICS };
+      INDEX current = 0;
+      for (INDEX i=0; i<5; i++) if (groups[i]==_cmtWantedType) current=i;
+      _cmtWantedType = groups[(current + (msg.wParam==VK_RIGHT ? 1 : 4)) % 5];
+      return;
+    }
     // go to next unread
     case 'U':
     case VK_SPACE:

@@ -1,0 +1,70 @@
+<resources>
+    <string name="data_manage">Datos del juego</string>
+    <string name="settings_display">Pantalla e interfaz</string>
+    <string name="settings_touch">Controles táctiles</string>
+    <string name="settings_extra_input">Giroscopio y accesos rápidos</string>
+    <string name="touch_skin">Estilo de controles</string>
+    <string name="touch_skin_help">Elige el aspecto de los botones en pantalla.</string>
+    <string name="touch_edit">Editar distribución táctil</string>
+    <string name="touch_edit_help">Durante una partida, mantén pulsado el engranaje. Arrastra un control para seleccionarlo y moverlo; usa Tamaño + / − y Guardar.</string>
+    <string name="touch_edit_requested">Regresa a la partida para editar la distribución.</string>
+    <string name="touch_edit_active">Arrastra un control. Selecciónalo para cambiar su tamaño y guarda.</string>
+    <string name="touch_saved">Distribución táctil guardada.</string>
+    <string name="touch_size_plus">Tamaño +</string>
+    <string name="touch_size_minus">Tamaño −</string>
+    <string name="touch_save">Guardar</string>
+    <string name="touch_style_classic">Clásico</string>
+    <string name="touch_style_serious">Serious (amarillo)</string>
+    <string name="touch_style_minimal">Minimalista</string>
+    <string name="profile_group_move">Movimiento y cámara</string>
+    <string name="profile_group_combat">Combate</string>
+    <string name="profile_group_game">Juego e interfaz</string>
+    <string name="profile_group_manage">Administrar perfil</string>
+    <string name="profile_group_calibration">Calibración</string>
+    <string name="profile_unassigned">Sin asignar</string>
+    <string name="profile_cancel_capture">Cancelar asignación</string>
+    <string name="profile_deadzone">Zona muerta (%)</string>
+    <string name="profile_sensitivity">Sensibilidad de cámara (%)</string>
+    <string name="profile_capture_hint">Pulsa una acción para cambiarla. Mantén pulsado para borrarla. Guarda al terminar.</string>
+    <string name="profile_inherit">Usar ajustes del juego</string>
+    <string name="profile_button">Botón</string>
+    <string name="profile_axis">Eje</string>
+    <string name="profile_clear">Borrar asignación</string>
+    <string name="profile_invert_axis">Invertir dirección</string>
+    <string name="profile_unsaved">¿Descartar los cambios sin guardar?</string>
+    <string name="port_version">Versión</string>
+    <string-array name="profile_action_names">
+        <item>Disparar</item>
+        <item>Usar / interactuar</item>
+        <item>Saltar</item>
+        <item>Agacharse</item>
+        <item>Recargar</item>
+        <item>Arma anterior</item>
+        <item>Arma siguiente</item>
+        <item>Última arma</item>
+        <item>Bomba Serious</item>
+        <item>NETRICSA</item>
+        <item>Marcador</item>
+        <item>Soltar dinero</item>
+        <item>Acercar zoom</item>
+        <item>Alejar zoom</item>
+        <item>Pausa</item>
+        <item>Consola</item>
+        <item>Movimiento lateral</item>
+        <item>Avanzar / retroceder</item>
+        <item>Girar cámara</item>
+        <item>Mirar arriba / abajo</item>
+    </string-array>
+    <string-array name="touch_skin_entries">
+        <item>@string/touch_style_classic</item>
+        <item>@string/touch_style_serious</item>
+        <item>@string/touch_style_minimal</item>
+    </string-array>
+    <string name="touch_tools">Herramientas del editor</string>
+    <string name="touch_add">Añadir botón</string>
+    <string name="touch_remove">Eliminar botón seleccionado</string>
+    <string name="touch_cancel_changes">Descartar cambios</string>
+    <string name="port_entry">Port</string>
+    <string name="netricsa_controls">Controles de NETRICSA</string>
+    <string name="netricsa_controls_help">Cruceta o stick izquierdo: navegar por mensajes y texto. L1/R1: cambiar categoría. L2/R2 o stick derecho vertical: pasar página. A: leer y avanzar. X: siguiente mensaje no leído. Y: estadísticas. B, START o el botón asignado a NETRICSA: cerrar.</string>
+</resources>

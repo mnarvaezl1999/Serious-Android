@@ -1,6 +1,6 @@
 # Universal Input System — initial audit
 
-Scope: supplied Serious-Android-master.zip, current Android package retained. This is a source inventory, not a runtime test. The monitor reads Android events independently of the game. It does not persist mappings or change native controls.
+Scope: initial source audit of Serious-Android-master.zip (before the unified package migration). The monitor now lives under `com.seriousandroid.input`. This is a source inventory, not a runtime test. The monitor reads Android events independently of the game. It does not persist mappings or change native controls.
 
 ## Existing input bridge
 
@@ -41,8 +41,8 @@ The native `PlayerControls` structure already declares `bSelectWeapon[MAX_WEAPON
 
 ## Monitor acceptance checklist
 
-1. Build TFE and TSE Release and install signed test builds (back up data first if certificate differs).
-2. Open Options > Android port settings > Controller monitor.
+1. Build the unified signed Release APK and install it (back up data first if certificate differs).
+2. Open Controller monitor from the launcher, or Options > Android port settings > Controller monitor in either game.
 3. Verify integrated controller and USB/Bluetooth controller enumeration; note device names and VID/PID.
 4. Test buttons DOWN/UP, both sticks, L2/R2 independently, D-pad and stick clicks. Check whether a trigger emits both key and axis events.
 5. Connect and disconnect an external controller while the monitor is visible. The device list should refresh.

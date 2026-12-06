@@ -1,0 +1,30 @@
+<resources>
+    <string name="graphics">Gráficos</string>
+    <string name="screenResolution">Resolución de pantalla</string>
+    <string name="dinUIScale">Escala dinámica de interfaz</string>
+    <string name="banner">Mostrar versión, FPS y ping</string>
+    <string name="aimAssistTitle">Asistencia de apuntado</string>
+    <string name="useAimAssist">Activar asistencia de apuntado</string>
+    <string name="aimAssistDescription">Ayuda a apuntar a los enemigos.</string>
+    <string name="aimAssistSens">Sensibilidad de asistencia</string>
+    <string name="useVolumeKeys">Usar botones de volumen</string>
+    <string name="volumeKeysDescription">Asigna acciones a los botones de volumen.</string>
+    <string name="volumeUpAction">Acción de volumen +</string>
+    <string name="volumeDownAction">Acción de volumen -</string>
+    <string name="showTouchController">Mostrar controles táctiles</string>
+    <string name="controllerTitle">Mando físico</string>
+    <string name="controllerDeadZone">Zona muerta</string>
+    <string name="controllerViewSens">Sensibilidad de cámara</string>
+    <string name="gyroTitle">Usar giroscopio</string>
+    <string name="gyroDescription">Inclina el dispositivo para mover la cámara.</string>
+    <string name="gyroSens">Sensibilidad del giroscopio</string>
+    <string name="dragSens">Sensibilidad táctil</string>
+    <string name="inputOpacity">Transparencia de controles</string>
+    <string name="debug">Diagnóstico</string>
+    <string name="showStatsTitle">Mostrar estadísticas</string>
+    <string name="showStatsDescription">Muestra las estadísticas gráficas del motor.</string>
+    <string-array name="ResolutionScaleFactorEntries"><item>100% (nativa)</item><item>50%</item><item>25%</item><item>75%</item></string-array>
+    <string-array name="ShowTouchControllerEntries"><item>Automático (sin mando)</item><item>Siempre</item><item>Nunca</item></string-array>
+    <string-array name="DinamicUIScaleEntries"><item>Activada</item><item>Desactivada</item></string-array>
+    <string-array name="DrawBannerScaleEntries"><item>Activado</item><item>Desactivado</item></string-array>
+</resources>

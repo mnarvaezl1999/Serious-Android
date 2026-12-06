@@ -30,7 +30,7 @@ void CMainMenu::Initialize_t(void)
   */
 
   extern CTString sam_strVersion;
-  gm_mgVersionLabel.mg_strText = sam_strVersion;
+  gm_mgVersionLabel.mg_strText = CTString(0, "SeriousAndroid %s", (const char *) sam_strVersion);
   gm_mgVersionLabel.mg_boxOnScreen = BoxVersion();
   gm_mgVersionLabel.mg_bfsFontSize = BFS_MEDIUM;
   gm_mgVersionLabel.mg_iCenterI = +1;

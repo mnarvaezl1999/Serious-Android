@@ -18,6 +18,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include "MenuPrinting.h"
 #include "MOptions.h"
 #include <config.h>
+#include <AndroidAdapters/binding-callbacks.h>
 
 
 void COptionsMenu::Initialize_t(void)
@@ -31,8 +32,9 @@ void COptionsMenu::Initialize_t(void)
   gm_mgVideoOptions.mg_boxOnScreen = BoxBigRow(0.0f);
   gm_mgVideoOptions.mg_pmgUp = &gm_mgCustomOptions;
   gm_mgVideoOptions.mg_pmgDown = &gm_mgAddonOptions;
-  gm_mgVideoOptions.mg_strText = TRANS("ANDROID PORT SETTINGS");
-  gm_mgVideoOptions.mg_strTip = TRANS("Screen size, gyroscope and more");
+  // The large menu font (Display3-caps.fnt) only supports uppercase labels.
+  gm_mgVideoOptions.mg_strText = "PORT";
+  gm_mgVideoOptions.mg_strTip = TRANS("Controller profiles, graphics and diagnostics");
   gm_lhGadgets.AddTail(gm_mgVideoOptions.mg_lnNode);
   gm_mgVideoOptions.mg_pActivatedFunction = NULL;
   
@@ -88,7 +90,7 @@ void COptionsMenu::Initialize_t(void)
 
   gm_mgCustomOptions.mg_bfsFontSize = BFS_LARGE;
   gm_mgCustomOptions.mg_boxOnScreen = BoxBigRow(6.1f);
-  gm_mgCustomOptions.mg_pmgUp = &gm_mgNetworkOptions;
+  gm_mgCustomOptions.mg_pmgUp = &gm_mgAdvancedOptions;
   gm_mgCustomOptions.mg_pmgDown = &gm_mgVideoOptions;
   gm_mgCustomOptions.mg_strText = TRANS("EXECUTE ADDON");
   gm_mgCustomOptions.mg_strTip = TRANS("choose from list of addons to execute");

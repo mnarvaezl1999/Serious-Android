@@ -391,6 +391,7 @@ ENGINE_API void MakeDirList(
 ENGINE_API extern CTFileName _fnmApplicationPath;
 // global string with lib path
 ENGINE_API extern CTFileName _fnmApplicationLibPath;
+ENGINE_API extern CTFileName _fnmGameDataPath; // read-only game archives (Android OBB)
 // global string with current MOD path
 ENGINE_API extern CTFileName _fnmMod;
 // global string with current name (the parameter that is passed on cmdline)

@@ -8,6 +8,8 @@ set(SE_SOURCES "${PROJECT_ROOT}/Serious-Engine/Sources")
 set(LIBS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/libs)
 include(compilerFlags)
 
+set(SA_RUNTIME_NAME "SeriousSamNatives" CACHE STRING "Android JNI library output name")
+
 option(FIRST_ENCOUNTER "Compile a The First Encounter version" OFF)
 
 # build options

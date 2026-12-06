@@ -4,3 +4,11 @@ Android Port:
   Sergio R. Prado <sergiorprado@gmail.com>
   zcaliptium <zcaliptium@gmail.com>
   SeriousAlexej <seriousalexej@gmail.com>
+
+Historical source attributions retained from the original Android port:
+  Skyrimus — Serious-Engine/Sources/DedicatedServer/DedicatedServerAndroid.cpp
+  Alessandro Arcangeli — Android strip-visualization restriction in
+    Serious-Engine/Sources/Engine/Models/RenderModel_View.cpp
+
+SeriousAndroid maintainer:
+  Mauricio Narváez — https://github.com/mnarvaezl1999

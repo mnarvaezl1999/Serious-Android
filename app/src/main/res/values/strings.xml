@@ -66,12 +66,14 @@
 		<item>Normal resolution</item>
 		<item>Half resolution (improve performance)</item>
 	<item>Quarter resolution :)</item>
+        <item>75% resolution</item>
     </string-array>
 	
 	 <string-array name="FullHalf">
 		<item>Full</item>
 		<item>Half</item>
 	<item>Quarter</item>
+        <item>ThreeQuarter</item>
     </string-array>
 
     <string-array name="DinamicUIScaleEntries">

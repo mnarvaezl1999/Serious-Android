@@ -1,0 +1,12 @@
+<resources>
+    <string name="launcher_subtitle">Elige un juego. Primero importa la carpeta de tu instalación original de PC.</string>
+    <string name="launcher_play">Jugar</string>
+    <string name="launcher_import">Importar carpeta del juego</string>
+    <string name="launcher_importing">Importando archivos…</string>
+    <string name="launcher_ready">Archivo principal detectado. Aún se requieren todos los archivos originales.</string>
+    <string name="launcher_missing">Falta: %1$s</string>
+    <string name="launcher_missing_data">Importa los archivos originales del juego desde el lanzador.</string>
+    <string name="launcher_no_picker">No hay selector de documentos disponible.</string>
+    <string name="launcher_import_done">Importación terminada. %1$d archivos nuevos copiados; no se sobrescribieron los existentes.</string>
+    <string name="launcher_import_failed">Error al importar: %1$s</string>
+</resources>

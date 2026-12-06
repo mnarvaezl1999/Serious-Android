@@ -32,6 +32,7 @@ bool g_somethingChanged = false;
 JavaVM *g_javaWM;
 jclass g_NativeEvents;
 jmethodID g_reportFatalError;
+static jmethodID g_frameSample;
 CTString g_command = "";
 CTString g_newText = "";
 bool g_textCancelled = false;
@@ -53,19 +54,25 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *reserved) {
   // cache some vm variables
   g_javaWM = vm;
   JNIEnv* env = getEnv();
-  g_NativeEvents = env->FindClass("com/github/aarcangeli/serioussamandroid/NativeEvents");
+  g_NativeEvents = env->FindClass("com/seriousandroid/NativeEvents");
   ASSERT(g_NativeEvents);
   g_NativeEvents = (jclass) env->NewGlobalRef(g_NativeEvents);
+  g_frameSample = env->GetStaticMethodID(g_NativeEvents, "reportFrameSample", "(JIII)V");
+  jmethodID locale = env->GetStaticMethodID(g_NativeEvents, "isSpanishLocale", "()Z");
+  g_cb.spanishLocale = env->CallStaticBooleanMethod(g_NativeEvents, locale);
   return JNI_VERSION_1_2;
 }
 
 extern "C"
-JNIEXPORT void JNICALL Java_com_github_aarcangeli_serioussamandroid_SeriousSamSurface_nInitialize(JNIEnv* env, jobject obj, jstring homeDir_, jstring libDir_) {
+JNIEXPORT void JNICALL Java_com_seriousandroid_SeriousSamSurface_nInitialize(JNIEnv* env, jobject obj, jstring homeDir_, jstring libDir_, jstring dataDir_) {
   g_errorCalllback = &androidReportError;
 
   // set home dir
   const char *homeDir = env->GetStringUTFChars(homeDir_, 0);
   const char *libDir = env->GetStringUTFChars(libDir_, 0);
+  const char *dataDir = env->GetStringUTFChars(dataDir_, 0);
+  _fnmGameDataPath = CTString(dataDir) + "/";
+  env->ReleaseStringUTFChars(dataDir_, dataDir);
   _fnmApplicationPath = CTString(homeDir) + "/";
   _fnmApplicationLibPath = CTString(libDir) + "/";
   _fnmApplicationExe = CTFILENAME("Bin/SeriousSam.exe");
@@ -79,7 +86,7 @@ JNIEXPORT void JNICALL Java_com_github_aarcangeli_serioussamandroid_SeriousSamSu
 }
 
 extern "C"
-JNIEXPORT void JNICALL Java_com_github_aarcangeli_serioussamandroid_MainActivity_nConfirmEditText(JNIEnv* env, jobject obj, jstring newText_) {
+JNIEXPORT void JNICALL Java_com_seriousandroid_MainActivity_nConfirmEditText(JNIEnv* env, jobject obj, jstring newText_) {
   pthread_mutex_lock(&g_mySeriousMutex);
 
   const char *newText = env->GetStringUTFChars(newText_, 0);
@@ -90,7 +97,7 @@ JNIEXPORT void JNICALL Java_com_github_aarcangeli_serioussamandroid_MainActivity
 }
 
 extern "C"
-JNIEXPORT void JNICALL Java_com_github_aarcangeli_serioussamandroid_MainActivity_nCancelEditText(JNIEnv* env, jobject obj) {
+JNIEXPORT void JNICALL Java_com_seriousandroid_MainActivity_nCancelEditText(JNIEnv* env, jobject obj) {
   pthread_mutex_lock(&g_mySeriousMutex);
   g_textCancelled = true;
   pthread_mutex_unlock(&g_mySeriousMutex);
@@ -98,7 +105,7 @@ JNIEXPORT void JNICALL Java_com_github_aarcangeli_serioussamandroid_MainActivity
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_github_aarcangeli_serioussamandroid_MainActivity_setAxisValue(JNIEnv *env, jobject obj, jint key, jfloat value) {
+Java_com_seriousandroid_MainActivity_setAxisValue(JNIEnv *env, jobject obj, jint key, jfloat value) {
   ASSERT(key >= 0 && key < 10);
   pthread_mutex_lock(&g_inputMutex);
   g_cb.g_IncomingControls.axisValue[key] = value;
@@ -107,7 +114,7 @@ Java_com_github_aarcangeli_serioussamandroid_MainActivity_setAxisValue(JNIEnv *e
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_github_aarcangeli_serioussamandroid_MainActivity_shiftAxisValue(JNIEnv *env, jobject obj, jint key, jfloat value) {
+Java_com_seriousandroid_MainActivity_shiftAxisValue(JNIEnv *env, jobject obj, jint key, jfloat value) {
   ASSERT(key >= 0 && key < 10);
   pthread_mutex_lock(&g_inputMutex);
   g_cb.g_IncomingControls.shiftAxisValue[key] += value;
@@ -120,7 +127,7 @@ constexpr unsigned int hash(const char *s, int off = 0) {
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_github_aarcangeli_serioussamandroid_MainActivity_nTouchKeyEvent(JNIEnv *env, jobject obj, jstring key_, jint isPressed) {
+Java_com_seriousandroid_MainActivity_nTouchKeyEvent(JNIEnv *env, jobject obj, jstring key_, jint isPressed) {
 #define BTN_CASE(cod, name) case cod: name = isPressed != 0; break;
   pthread_mutex_lock(&g_mySeriousMutex);
   const char *key = env->GetStringUTFChars(key_, 0);
@@ -140,14 +147,17 @@ Java_com_github_aarcangeli_serioussamandroid_MainActivity_nTouchKeyEvent(JNIEnv 
     BTN_CASE(hash("NextWeapon"), g_cb.g_IncomingControls.bWeaponNext)
     BTN_CASE(hash("Computer"), g_cb.g_IncomingControls.bComputer)
     BTN_CASE(hash("Start"), g_cb.g_IncomingControls.bStart)
+    BTN_CASE(hash("ZoomIn"), g_cb.g_IncomingControls.bSniperZoomIn)
+    BTN_CASE(hash("ZoomOut"), g_cb.g_IncomingControls.bSniperZoomOut)
   }
+  env->ReleaseStringUTFChars(key_, key);
   pthread_mutex_unlock(&g_mySeriousMutex);
 #undef BTN_CASE
 }
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_github_aarcangeli_serioussamandroid_MainActivity_nDispatchKeyEvent(JNIEnv *env, jobject obj, jint key, jint isPressed) {
+Java_com_seriousandroid_MainActivity_nDispatchKeyEvent(JNIEnv *env, jobject obj, jint key, jint isPressed) {
 #define BTN_CASE(cod, name) case cod: name = isPressed != 0; break;
   pthread_mutex_lock(&g_mySeriousMutex);
   switch(key) {
@@ -176,7 +186,7 @@ Java_com_github_aarcangeli_serioussamandroid_MainActivity_nDispatchKeyEvent(JNIE
 }
 
 extern "C"
-JNIEXPORT void JNICALL Java_com_github_aarcangeli_serioussamandroid_MainActivity_nShellExecute(JNIEnv* env, jobject obj, jstring command_) {
+JNIEXPORT void JNICALL Java_com_seriousandroid_MainActivity_nShellExecute(JNIEnv* env, jobject obj, jstring command_) {
   const char *command = env->GetStringUTFChars(command_, 0);
   pthread_mutex_lock(&g_mySeriousMutex);
 
@@ -266,6 +276,10 @@ void syncSeriousThreads() {
   };
 }
 
+static void reportFrameSample(int64_t ns, int frames, int late60, int late30) {
+  getEnv()->CallStaticVoidMethod(g_NativeEvents, g_frameSample, (jlong)ns, (jint)frames, (jint)late60, (jint)late30);
+}
+
 void openSettings() {
   JNIEnv* env = getEnv();
   jmethodID method = env->GetStaticMethodID(g_NativeEvents, "openSettings", "()V");
@@ -316,6 +330,7 @@ void *seriousMain(void *unused) {
   g_cb.syncSeriousThreads = &syncSeriousThreads;
   g_cb.getViewPort = &getViewPort;
   g_cb.openSettings = &openSettings;
+  g_cb.reportFrameSample = &reportFrameSample;
   g_cb.editText = &editText;
   g_cb.restart = &requestRestard;
   g_cb.setSeriousBombCount = &setSeriousBombCount;
@@ -328,12 +343,15 @@ void *seriousMain(void *unused) {
     FatalError("%s", msg);
   }
 
-  // close app
+  // Finish the game activity; only this game's process exits.
+  JNIEnv *env = getEnv();
+  jmethodID finishGame = env->GetStaticMethodID(g_NativeEvents, "finishGame", "()V");
+  if (finishGame) env->CallStaticVoidMethod(g_NativeEvents, finishGame);
   exit(0);
 }
 
 extern "C"
-JNIEXPORT void JNICALL Java_com_github_aarcangeli_serioussamandroid_SeriousSamSurface_nSetSurface(JNIEnv* env, jobject obj, jobject surface) {
+JNIEXPORT void JNICALL Java_com_seriousandroid_SeriousSamSurface_nSetSurface(JNIEnv* env, jobject obj, jobject surface) {
   pthread_mutex_lock(&g_mySeriousMutex);
 
   g_somethingChanged = true;
@@ -347,7 +365,7 @@ JNIEXPORT void JNICALL Java_com_github_aarcangeli_serioussamandroid_SeriousSamSu
 }
 
 extern "C"
-JNIEXPORT void JNICALL Java_com_github_aarcangeli_serioussamandroid_SeriousSamSurface_nOnStart(JNIEnv* env, jobject obj) {
+JNIEXPORT void JNICALL Java_com_seriousandroid_SeriousSamSurface_nOnStart(JNIEnv* env, jobject obj) {
   // wake up thread
   pthread_mutex_lock(&g_mySeriousMutex);
   g_gameRunning = true;
@@ -356,7 +374,7 @@ JNIEXPORT void JNICALL Java_com_github_aarcangeli_serioussamandroid_SeriousSamSu
 }
 
 extern "C"
-JNIEXPORT void JNICALL Java_com_github_aarcangeli_serioussamandroid_SeriousSamSurface_nOnStop(JNIEnv* env, jobject obj) {
+JNIEXPORT void JNICALL Java_com_seriousandroid_SeriousSamSurface_nOnStop(JNIEnv* env, jobject obj) {
   pthread_mutex_lock(&g_mySeriousMutex);
   g_gameRunning = false;
   if (_pTimer) _pTimer->tm_bPaused = true;

@@ -1,0 +1,43 @@
+<resources>
+    <string name="port_settings">Configuración del Port</string>
+    <string name="data_verify">Verificar archivos del juego</string>
+    <string name="data_repair">Reparar archivos GRO</string>
+    <string name="data_repair_warning">Cierra el juego primero. Selecciona la carpeta de tus archivos originales. Los GRO con el mismo nombre se reemplazarán solo después de verificar su CRC. No se reemplazarán partidas ni configuraciones.</string>
+    <string name="data_copy_report">Copiar informe</string>
+    <string name="data_import_done">Importación terminada. %1$d archivos instalados o reparados. No se eliminaron archivos de origen.</string>
+    <string name="controller_profiles">Perfiles de mandos</string>
+    <string name="profile_help">Selecciona un mando conectado, captura botones y ejes, y guarda el perfil JSON compartido. Mantén pulsada una asignación para borrarla.</string>
+    <string name="profile_no_device">Conecta o habilita un mando primero.</string>
+    <string name="profile_capture">Suelta los controles y pulsa o mueve el control para %1$s.</string>
+    <string name="profile_calibration">Calibración del perfil</string>
+    <string name="profile_calibration_help" formatted="false">Zona muerta (0–95%) y sensibilidad de cámara (0–200%). Usa -1 para heredar los ajustes del juego.</string>
+    <string name="profile_invalid">Valores de calibración no válidos.</string>
+    <string name="profile_save">Guardar perfil</string>
+    <string name="profile_saved">Perfil guardado para ambos juegos.</string>
+    <string name="profile_reset">Cargar valores predeterminados (sin guardar)</string>
+    <string name="profile_export">Exportar JSON</string>
+    <string name="profile_import">Importar JSON</string>
+    <string name="gfx_presets">Presets gráficos</string>
+    <string name="gfx_presets_help">Selecciona resolución, tamaños de texturas, efectos y límite de FPS conjuntamente.</string>
+    <string name="gfx_performance">Rendimiento</string>
+    <string name="gfx_balanced">Equilibrado</string>
+    <string name="gfx_quality">Calidad</string>
+    <string name="gfx_stable30">Calidad 30</string>
+    <string name="gfx_low">Carga mínima</string>
+    <string name="gfx_cap">Límite de FPS</string>
+    <string name="gfx_cap_help">Valor existente del motor</string>
+    <string name="gfx_evaluator">Evaluador de rendimiento</string>
+    <string name="gfx_evaluator_help">Mide el tiempo de cuadros durante una partida real.</string>
+    <string name="gfx_apply_recommendation">Aplicar preset recomendado</string>
+    <string name="gfx_apply_recommendation_help">Utiliza el resultado de la última prueba solo tras confirmar.</string>
+    <string name="gfx_applied">Preset seleccionado. Vuelve al juego para aplicarlo.</string>
+    <string name="gfx_testing">Prueba activa: %1$d/30 segundos de juego</string>
+    <string name="gfx_test_explain">Objetivo: %1$d FPS. Juega en una zona exigente representativa durante al menos 30 segundos. Se excluyen menús, demos y tiempo en segundo plano. Vuelve aquí para ver el resultado.</string>
+    <string name="gfx_start_test">Iniciar prueba</string>
+    <string name="gfx_cancel_test">Cancelar prueba</string>
+    <string name="gfx_test_armed">Prueba preparada. Reanuda el juego.</string>
+    <string name="gfx_no_result">Aún no hay una prueba de rendimiento completada.</string>
+    <string name="gfx_keep">Mantener ajustes actuales / sin recomendación</string>
+    <string name="gfx_result">Media: %1$.1f FPS / objetivo %2$d. Cuadros lentos: %3$.1f%%. Muestra: %4$.1f s. Recomendación: %5$s</string>
+    <string name="port_inputs">Controles y pantalla táctil</string>
+</resources>

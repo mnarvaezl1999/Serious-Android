@@ -4,6 +4,7 @@
 #include <AndroidAdapters/android-adapters.h>
 #include <Engine/Base/CTString.h>
 #include <config.h>
+#include <stdint.h>
 
 #include <AndroidAdapters/playerCommons.h>
 
@@ -23,6 +24,8 @@ struct BindingCallbacks {
     void (*syncSeriousThreads)();
     CViewPort *(*getViewPort)();
     void (*openSettings)();
+    void (*reportFrameSample)(int64_t ns, int frames, int late60, int late30) = nullptr;
+    bool spanishLocale = false;
     void (*editText)(const CTString &string, void (*onOk)(CTString str), void (*onCancel)());
     void (*restart)();
     void (*setSeriousBombCount)(int bombs);

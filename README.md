@@ -1,7 +1,11 @@
 # SeriousAndroid
 
+<img src="app/src/main/res/drawable-nodpi/seriousandroid_logo.png" alt="SeriousAndroid" width="128">
+
+**0.5 — Personal release candidate**
+
 ![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android)
-![Architecture](https://img.shields.io/badge/Target-ARM64-blue)
+![Architecture](https://img.shields.io/badge/Target-ARM32%20%2F%20ARM64-blue)
 ![Language](https://img.shields.io/badge/Language-C%2B%2B-00599C?logo=cplusplus)
 ![Language](https://img.shields.io/badge/Language-Java-orange)
 ![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
@@ -12,11 +16,11 @@
 
 ## About
 
-SeriousAndroid is an open-source native Android port of Serious Sam Classic, based on Croteam's Serious Engine and the previous Android ports developed by Aarcangeli and Skyrimus.
+SeriousAndroid is an open-source native Android port of Serious Sam Classic, based on Croteam's Serious Engine and the previous open-source Android ports (see [contributors](CONTRIBUTORS.txt)).
 
 The project aims to improve the original Android experience with advanced controller support, handheld gaming optimizations, improved usability, and long-term maintainability.
 
-SeriousAndroid targets both classic encounters through a single codebase and separate Android applications.
+SeriousAndroid targets both classic encounters through a single APK with two independent native runtimes and separate game data.
 
 ## Supported games
 
@@ -43,9 +47,7 @@ SeriousAndroid targets both classic encounters through a single codebase and sep
 
 SeriousAndroid is currently under development.
 
-Previous controller prototypes were developed and compiled for the Retroid Pocket 6. Their integration into this repository and full validation across both games are in progress.
-
-The initial development baseline is Skyrimus's v1.05.3 release.
+Version 0.5 integrates shared JSON controller profiles, calibration, graphics presets, a performance evaluator, touch skins and layout editing, NETRICSA navigation and GRO verification. Full RP6 device validation is still pending.
 
 ## Target devices
 
@@ -55,173 +57,44 @@ Additional Android handhelds, smartphones, tablets and external controllers may 
 
 ## Installation
 
-SeriousAndroid requires the original game files. Commercial game assets are not included in this repository.
+Install the single SeriousAndroid APK (`com.seriousandroid`). The original commercial game files are not bundled.
 
-APK downloads will be available through the [GitHub Releases](https://github.com/mnarvaezl1999/Serious-Android/releases) page once builds are published.
+1. Copy each original PC game installation's `.gro` files to a separate accessible Android folder. For TFE also copy the `Levels` directory.
+2. Open SeriousAndroid and select **Import game folder** for the appropriate game. Choose the folder containing its original data, not the Android storage root.
+3. When import completes, select **Play**. The launcher checks for `1_00_a.gro` or `1_00c.gro` (TFE) or `SE1_00.gro` (TSE); the complete original file set is still required.
+4. Use **Controller monitor** from the launcher to test input without game data.
 
-### Serious Sam Classic: The First Encounter
-
-1. Obtain a legitimate copy of [Serious Sam Classic: The First Encounter](https://store.steampowered.com/app/41050/Serious_Sam_Classic_The_First_Encounter/).
-2. Locate the original game installation directory.
-3. Download and install the corresponding TFE APK from GitHub Releases, when available.
-4. Create a directory named `SeriousSamTFE` in your Android device's shared storage.
-5. Copy all `.gro` files and the `Levels` directory from the original game installation.
-
-Expected game files:
-
-```
-SeriousSamTFE/
-├── Levels/
-├── 1_00_ExtraTools.gro
-├── 1_00_music.gro
-├── 1_00c.gro
-├── 1_00c_Logo.gro
-├── 1_00c_scripts.gro
-└── 1_04_patch.gro
-```
-
-6. Launch the game.
-7. Grant storage access if requested.
-
-### Serious Sam Classic: The Second Encounter
-
-1. Obtain a legitimate copy of [Serious Sam Classic: The Second Encounter](https://store.steampowered.com/app/41060/Serious_Sam_Classic_The_Second_Encounter/).
-2. Locate the original game installation directory.
-3. Download and install the corresponding TSE APK from GitHub Releases, when available.
-4. Create a directory named `SeriousSamTSE` in your Android device's shared storage.
-5. Copy all `.gro` files from the original game installation.
-
-Expected game files:
-
-```
-SeriousSamTSE/
-├── SE1_00.gro
-├── SE1_00_Extra.gro
-├── SE1_00_ExtraTools.gro
-├── SE1_00_Levels.gro
-├── SE1_00_Logo.gro
-├── SE1_00_Music.gro
-├── 1_04_patch.gro
-└── 1_07_tools.gro
-```
-
-6. Launch the game.
-7. Grant storage access if requested.
+Game data is stored under `Android/obb/com.seriousandroid/sstfe` and `sstse`. Saves and writable engine files use `Android/data/com.seriousandroid/files/sstfe` and `sstse`. Existing legacy game installations are not deleted or migrated automatically.
 
 ## Building from source
 
-### Requirements
-
-The initial build environment retains the legacy toolchain used by previous controller prototypes.
-
 | Component | Version |
 |---|---|
-| JDK for Gradle | 8 |
-| JDK for SDK Manager | 17 |
-| Gradle Wrapper | 5.6.4 |
-| Android SDK | API 28 |
-| Android Build Tools | 28.0.3 |
-| Android NDK | 19.2.5345600 |
-| CMake | 3.10.2.4988404 |
-| Target architecture | arm64-v8a |
+| JDK | 17 |
+| Gradle Wrapper | 8.9 |
+| Android Gradle Plugin | 8.7.2 |
+| Android SDK (compile/target) | 30 |
+| Android NDK | 27.0.12077973 |
+| CMake | 3.22.1 |
+| Architectures | arm64-v8a, armeabi-v7a |
 | Build type | Release |
 
-The build configuration is subject to change as development progresses.
+Open the repository in Android Studio and sync Gradle, then build the unified APK on Windows:
 
-### Clone the repository
-
-```bash
-git clone --recurse-submodules https://github.com/mnarvaezl1999/Serious-Android.git
-cd Serious-Android
-git submodule update --init --recursive
+```powershell
+.\gradlew.bat :app:assembleRelease -PdevSigning --no-configuration-cache --no-parallel --stacktrace
 ```
 
-### Using Android Studio
+`-PdevSigning` uses the local Android debug certificate for installation tests. It is not a distribution key. For a permanent release, configure your own `signing.properties` (see the example) and omit `-PdevSigning`. Keep credentials and private keys outside Git. Use the same certificate for future updates.
 
-1. Install [Android Studio](https://developer.android.com/studio).
-2. Open the cloned repository.
-3. Configure the project to use JDK 8 for Gradle.
-4. Install the required Android SDK, NDK and CMake packages.
-5. Select the appropriate TFE or TSE build variant.
-6. Connect an Android device with USB debugging enabled.
-7. Build and run the application.
-
-A compatible Android Studio version may be required due to the legacy Gradle configuration.
-
-### Using the command line
-
-Download the Android SDK Command-line Tools and install the required packages using JDK 17.
-
-```bash
-sdkmanager "platforms;android-28" "build-tools;28.0.3" "ndk;19.2.5345600" "cmake;3.10.2.4988404" "platform-tools"
-```
-
-Accept the Android SDK licenses:
-
-```bash
-sdkmanager --licenses
-```
-
-Create a `local.properties` file in the repository root.
-
-Example for Windows:
-
-```properties
-sdk.dir=C:/AndroidSDK
-ndk.dir=C:/AndroidSDK/ndk/19.2.5345600
-cmake.dir=C:/AndroidSDK/cmake/3.10.2.4988404
-```
-
-Adjust these paths to match your local installation.
-
-Use a dedicated SDK directory if newer SDK packages cause compatibility issues with the legacy Android Gradle plugin.
-
-Switch to JDK 8 before executing Gradle.
-
-Build both games on Linux or macOS:
-
-```bash
-bash gradlew :app:assembleTFERelease :app:assembleTSERelease --no-daemon --stacktrace
-```
-
-On Windows:
-
-```cmd
-gradlew.bat :app:assembleTFERelease :app:assembleTSERelease --no-daemon --stacktrace
-```
-
-Generated APKs should be located under:
-
-```text
-app/build/outputs/apk/
-```
-
-### APK signing
-
-Release APKs intended for distribution must be signed.
-
-A signing key can be generated using:
-
-```bash
-keytool -genkeypair -v -keystore release.keystore -alias seriousandroid -keyalg RSA -keysize 2048 -validity 10000
-```
-
-Configure the signing credentials through the supported Gradle signing configuration.
-
-Keep signing keys and credentials outside version control. Future application updates must use a compatible signing certificate.
-
-### GitHub Actions
-
-Automated builds are planned to generate independent ARM64 APKs for TFE and TSE directly from this repository.
-
-Build status and artifacts will be available through [GitHub Actions](https://github.com/mnarvaezl1999/Serious-Android/actions) once continuous integration is configured.
+The APK is generated in `app/build/outputs/apk/release/`. Both native libraries are built from the same engine source in separate Gradle modules. See [Unified architecture](docs/UNIFIED-ARCHITECTURE.md) for current limitations and acceptance tests. Legacy CI settings have been removed; new automated builds remain pending.
 
 ## Roadmap
 
 - [x] Create the SeriousAndroid fork.
-- [ ] Integrate the existing controller mapper into the source code.
+- [x] Integrate JSON profiles and physical controller mapper.
 - [ ] Establish reproducible ARM64 builds.
-- [ ] Implement independent project versioning.
+- [x] Implement independent project versioning.
 - [ ] Configure permanent APK signing.
 - [ ] Improve controller mapping and calibration.
 - [ ] Improve controller-based menu navigation.
@@ -245,8 +118,7 @@ When reporting an issue, please include your device model, Android version, game
 SeriousAndroid builds upon the work of:
 
 - [Croteam](https://github.com/Croteam-official/Serious-Engine) — Original Serious Engine.
-- [Aarcangeli](https://github.com/aarcangeli/Serious-Sam-Android) — Android port.
-- [Skyrimus](https://github.com/Skyrimus/Serious-Sam-Android) — Continued Android development.
+- [Contributors](CONTRIBUTORS.txt) — Previous Android development and contributions.
 - [Mauricio Narváez](https://github.com/mnarvaezl1999) — SeriousAndroid project maintainer.
 - All contributors to the original engine and subsequent ports.
 

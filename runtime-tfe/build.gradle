@@ -1,0 +1,2 @@
+ext.encounter = 'TFE'
+apply from: rootProject.file('gradle/native-runtime.gradle')

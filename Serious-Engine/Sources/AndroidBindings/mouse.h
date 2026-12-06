@@ -58,7 +58,7 @@ void changeWeapon(int weapon) {
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_github_aarcangeli_serioussamandroid_MainActivity_nSendMouseNative(JNIEnv *env, jobject obj, jint state, jint action, jfloat scroll) {
+Java_com_seriousandroid_MainActivity_nSendMouseNative(JNIEnv *env, jobject obj, jint state, jint action, jfloat scroll) {
     int changes;
     int button;
 

@@ -1,0 +1,7 @@
+<resources>
+    <string name="project_about">About SeriousAndroid</string>
+    <string name="project_github">Project on GitHub</string>
+    <string name="project_link_copied">Project link copied.</string>
+    <string name="data_replace_main">Replace %1$s</string>
+    <string name="data_replace_main_warning">Select your original %1$s file. It will replace the installed archive only after verification. Saves and settings are not changed.</string>
+</resources>

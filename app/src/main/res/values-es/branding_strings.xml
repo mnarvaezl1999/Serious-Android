@@ -1,0 +1,7 @@
+<resources>
+    <string name="project_about">Acerca de SeriousAndroid</string>
+    <string name="project_github">Proyecto en GitHub</string>
+    <string name="project_link_copied">Enlace del proyecto copiado.</string>
+    <string name="data_replace_main">Reemplazar %1$s</string>
+    <string name="data_replace_main_warning">Selecciona tu archivo original %1$s. Solo sustituirá el archivo instalado después de verificarlo. No modifica partidas ni ajustes.</string>
+</resources>

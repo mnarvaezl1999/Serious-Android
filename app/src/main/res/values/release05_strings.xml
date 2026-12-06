@@ -1,0 +1,75 @@
+<resources>
+    <string name="data_manage">Game data</string>
+    <string name="settings_display">Display and HUD</string>
+    <string name="settings_touch">Touch controls</string>
+    <string name="settings_extra_input">Gyroscope and shortcuts</string>
+    <string name="touch_skin">Control style</string>
+    <string name="touch_skin_help">Choose the appearance of on-screen buttons.</string>
+    <string name="touch_edit">Edit touch layout</string>
+    <string name="touch_edit_help">In a game, hold the gear button. Drag a control to select and move it; use Size + / − and Save.</string>
+    <string name="touch_edit_requested">Return to gameplay to edit the layout.</string>
+    <string name="touch_edit_active">Drag a control. Select it to resize, then save.</string>
+    <string name="touch_saved">Touch layout saved.</string>
+    <string name="touch_size_plus">Size +</string>
+    <string name="touch_size_minus">Size −</string>
+    <string name="touch_save">Save</string>
+    <string name="touch_style_classic">Classic</string>
+    <string name="touch_style_serious">Serious (yellow)</string>
+    <string name="touch_style_minimal">Minimal</string>
+    <string name="profile_group_move">Movement and camera</string>
+    <string name="profile_group_combat">Combat</string>
+    <string name="profile_group_game">Game and interface</string>
+    <string name="profile_group_manage">Manage profile</string>
+    <string name="profile_group_calibration">Calibration</string>
+    <string name="profile_unassigned">Not assigned</string>
+    <string name="profile_cancel_capture">Cancel assignment</string>
+    <string name="profile_deadzone">Dead zone (%)</string>
+    <string name="profile_sensitivity">Camera sensitivity (%)</string>
+    <string name="profile_capture_hint">Tap an action to change it. Hold to clear it. Save when finished.</string>
+    <string name="profile_inherit">Use game settings</string>
+    <string name="profile_button">Button</string>
+    <string name="profile_axis">Axis</string>
+    <string name="profile_clear">Clear assignment</string>
+    <string name="profile_invert_axis">Invert direction</string>
+    <string name="profile_unsaved">Discard unsaved changes?</string>
+    <string name="port_version">Version</string>
+    <string-array name="profile_action_names">
+        <item>Fire</item>
+        <item>Use / interact</item>
+        <item>Jump</item>
+        <item>Crouch</item>
+        <item>Reload</item>
+        <item>Previous weapon</item>
+        <item>Next weapon</item>
+        <item>Last weapon</item>
+        <item>Serious Bomb</item>
+        <item>NETRICSA</item>
+        <item>Scoreboard</item>
+        <item>Drop money</item>
+        <item>Zoom in</item>
+        <item>Zoom out</item>
+        <item>Pause</item>
+        <item>Console</item>
+        <item>Move left / right</item>
+        <item>Move forward / back</item>
+        <item>Look left / right</item>
+        <item>Look up / down</item>
+    </string-array>
+    <string-array name="touch_skin_entries">
+        <item>@string/touch_style_classic</item>
+        <item>@string/touch_style_serious</item>
+        <item>@string/touch_style_minimal</item>
+    </string-array>
+    <string-array name="touch_skin_values">
+        <item>classic</item>
+        <item>serious</item>
+        <item>minimal</item>
+    </string-array>
+    <string name="touch_tools">Edit tools</string>
+    <string name="touch_add">Add button</string>
+    <string name="touch_remove">Remove selected button</string>
+    <string name="touch_cancel_changes">Discard changes</string>
+    <string name="port_entry">Port</string>
+    <string name="netricsa_controls">NETRICSA controls</string>
+    <string name="netricsa_controls_help">D-pad or left stick: browse messages and text. L1/R1: change category. L2/R2 or vertical right stick: page up/down. A: mark read and advance. X: next unread message. Y: statistics. B, START or your assigned NETRICSA button: close.</string>
+</resources>

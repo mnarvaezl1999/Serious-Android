@@ -1,0 +1,43 @@
+<resources>
+    <string name="port_settings">Port Settings</string>
+    <string name="data_verify">Verify game files</string>
+    <string name="data_repair">Repair archives</string>
+    <string name="data_repair_warning">Close the game first. Choose your original game folder. Existing GRO archives with matching names will be replaced only after CRC verification. Saves and settings will not be replaced.</string>
+    <string name="data_copy_report">Copy report</string>
+    <string name="data_import_done">Import finished. %1$d files installed or repaired. Original source files were not deleted.</string>
+    <string name="controller_profiles">Controller profiles</string>
+    <string name="profile_help">Select a connected controller, capture buttons and axes, then save the shared JSON profile. Long press a binding to clear it.</string>
+    <string name="profile_no_device">Connect or enable a controller first.</string>
+    <string name="profile_capture">Release controls, then press or move the control for %1$s.</string>
+    <string name="profile_calibration">Profile calibration</string>
+    <string name="profile_calibration_help" formatted="false">Dead zone (0–95%) and look sensitivity (0–200%). Use -1 to inherit the per-game port settings.</string>
+    <string name="profile_invalid">Invalid calibration values.</string>
+    <string name="profile_save">Save profile</string>
+    <string name="profile_saved">Profile saved for both games.</string>
+    <string name="profile_reset">Load defaults (not saved yet)</string>
+    <string name="profile_export">Export JSON</string>
+    <string name="profile_import">Import JSON</string>
+    <string name="gfx_presets">Graphics presets</string>
+    <string name="gfx_presets_help">Choose resolution, texture sizes, effects and FPS cap together.</string>
+    <string name="gfx_performance">Performance</string>
+    <string name="gfx_balanced">Balanced</string>
+    <string name="gfx_quality">Quality</string>
+    <string name="gfx_stable30">Quality 30</string>
+    <string name="gfx_low">Low load</string>
+    <string name="gfx_cap">FPS limit</string>
+    <string name="gfx_cap_help">Engine default / existing setting</string>
+    <string name="gfx_evaluator">Performance evaluator</string>
+    <string name="gfx_evaluator_help">Measure frame timing during real gameplay.</string>
+    <string name="gfx_apply_recommendation">Apply recommended preset</string>
+    <string name="gfx_apply_recommendation_help">Use the latest test result only after confirmation.</string>
+    <string name="gfx_applied">Preset selected. Return to the game to apply it.</string>
+    <string name="gfx_testing">Test active: %1$d/30 seconds of gameplay</string>
+    <string name="gfx_test_explain">Target: %1$d FPS. Play a representative demanding area for at least 30 seconds. Menus, demos and background time are excluded. Return here for the result.</string>
+    <string name="gfx_start_test">Start test</string>
+    <string name="gfx_cancel_test">Cancel test</string>
+    <string name="gfx_test_armed">Test armed. Resume gameplay.</string>
+    <string name="gfx_no_result">No completed performance test yet.</string>
+    <string name="gfx_keep">Keep current settings / no recommendation</string>
+    <string name="gfx_result">Mean %1$.1f FPS / target %2$d. Slow frames: %3$.1f%%. Sample: %4$.1f s. Recommendation: %5$s</string>
+    <string name="port_inputs">Controls and touch</string>
+</resources>

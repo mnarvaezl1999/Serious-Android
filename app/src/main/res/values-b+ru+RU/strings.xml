@@ -66,12 +66,14 @@
         <item>Полное разрешение экрана</item>
         <item>Половина от разрешения экрана (больше FPS)</item>
 		<item>Четверть разрешения экрана :)</item>
+        <item>75% resolution</item>
     </string-array>
 	
 	 <string-array name="FullHalf">
         <item>Full</item>
         <item>Half</item>
 	<item>Quarter</item>
+        <item>ThreeQuarter</item>
     </string-array>
 
     <string-array name="DinamicUIScaleEntries">
