@@ -1,7 +1,5 @@
 # SeriousAndroid
 
-<img src="app/src/main/res/drawable-nodpi/seriousandroid_logo.png" alt="SeriousAndroid" width="128">
-
 ![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android)
 ![Architecture](https://img.shields.io/badge/Target-ARM64-blue)
 ![Language](https://img.shields.io/badge/Language-C%2B%2B-00599C?logo=cplusplus)
